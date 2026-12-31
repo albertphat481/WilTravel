@@ -138,49 +138,59 @@
 
   <!-- Navbar -->
   <nav class="bg-paper/95 dark:bg-[#0f1411]/95 backdrop-blur-sm fixed w-full z-50 border-b border-stone-200 dark:border-stone-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex justify-between items-center gap-4">
-      <a href="index.html" class="flex items-center shrink-0">
-        <img src="images/logo-transparent.png?v=1.0.1" alt="WILTravel" class="h-8 sm:h-9 w-auto dark:hidden">
-        <img src="images/logo-footer.png" alt="WILTravel" class="h-8 sm:h-9 w-auto hidden dark:block">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center shrink-0" aria-label="WILTravel - Trang chủ">
+        <img src="images/logo-transparent.png?v=1.0.1" alt="WILTravel" class="h-8 w-auto dark:hidden">
+        <img src="images/logo-footer.png" alt="WILTravel" class="h-8 w-auto hidden dark:block">
       </a>
 
-      <!-- Desktop Menu -->
-      <div class="hidden lg:flex items-center gap-5 xl:gap-6 text-sm text-stone-700 dark:text-stone-300 font-medium">
-        <a href="index.html" class="text-primary-600 dark:text-primary-300 font-semibold">Trang chủ</a>
-        <a href="tours.html" class="hover:text-ink dark:hover:text-white transition">Tours</a>
-        <a href="hotels.html" class="hover:text-ink dark:hover:text-white transition">Khách sạn</a>
-        <a href="car-rental.html" class="hover:text-ink dark:hover:text-white transition">Thuê xe</a>
-        <a href="flight.html" class="hover:text-ink dark:hover:text-white transition">Vé máy bay</a>
-        <a href="visa.html" class="hover:text-ink dark:hover:text-white transition">Visa</a>
-        <a href="deals.html" class="hover:text-ink dark:hover:text-white transition">Ưu đãi</a>
-        <a href="blog.html" class="hover:text-ink dark:hover:text-white transition">Cẩm nang</a>
-        <a href="contact.html" class="hover:text-ink dark:hover:text-white transition">Liên hệ</a>
+      <!-- Desktop Menu (single-line, compact, no wrapping) -->
+      <div class="hidden lg:flex items-center gap-5 xl:gap-6 text-[14px] text-stone-700 dark:text-stone-300 font-medium whitespace-nowrap">
+        <a href="tours.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Tours</a>
+        <a href="hotels.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Khách sạn</a>
+        <a href="car-rental.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Thuê xe</a>
+        <a href="flight.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Vé bay</a>
+        <a href="visa.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Visa</a>
+        <a href="deals.html" class="whitespace-nowrap hover:text-primary-600 dark:hover:text-primary-300 transition">Ưu đãi</a>
+        <div class="relative group">
+          <button type="button" class="whitespace-nowrap inline-flex items-center gap-1 hover:text-primary-600 dark:hover:text-primary-300 transition py-2">
+            Thêm <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
+          </button>
+          <div class="absolute left-0 top-full pt-1 hidden group-hover:block w-44 z-50">
+            <div class="bg-paper dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-md shadow-lg py-1.5 text-sm">
+              <a href="blog.html" class="block px-4 py-2 text-stone-700 dark:text-stone-200 hover:bg-sand dark:hover:bg-stone-800 whitespace-nowrap">Cẩm nang</a>
+              <a href="about.html" class="block px-4 py-2 text-stone-700 dark:text-stone-200 hover:bg-sand dark:hover:bg-stone-800 whitespace-nowrap">Giới thiệu</a>
+              <a href="contact.html" class="block px-4 py-2 text-stone-700 dark:text-stone-200 hover:bg-sand dark:hover:bg-stone-800 whitespace-nowrap">Liên hệ</a>
+              <div class="h-px bg-stone-200 dark:bg-stone-700 my-1"></div>
+              <button type="button" onclick="window.openOrderTrackerModal && window.openOrderTrackerModal()" class="w-full text-left px-4 py-2 text-primary-700 dark:text-primary-300 font-medium hover:bg-sand dark:hover:bg-stone-800 whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-xs"></i> Tra cứu đơn
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <!-- Quick Search Command Palette -->
-        <button onclick="window.openCommandPalette && window.openCommandPalette()" class="p-2 rounded text-stone-600 dark:text-stone-300 hover:text-ink dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800 transition flex items-center gap-1.5 text-xs font-medium" title="Tìm nhanh (Ctrl + K)" aria-label="Tìm nhanh">
+      <!-- Right Actions (compact, single-line) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
+        <button onclick="window.openCommandPalette && window.openCommandPalette()" class="w-9 h-9 rounded hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 hover:text-ink dark:hover:text-white transition flex items-center justify-center shrink-0" title="Tìm nhanh (Ctrl + K)" aria-label="Tìm nhanh">
           <i class="fa-solid fa-magnifying-glass text-sm"></i>
-          <span class="hidden xl:inline text-[11px] text-stone-500 border border-stone-300 dark:border-stone-700 px-1.5 py-0.5 rounded font-mono">Ctrl K</span>
         </button>
 
-        <!-- Order Tracking -->
-        <button onclick="window.openOrderTrackerModal && window.openOrderTrackerModal()" class="px-2.5 py-1.5 rounded text-primary-700 dark:text-primary-300 border border-primary-600/30 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition flex items-center gap-1.5 text-xs font-semibold" title="Tra cứu đơn hàng">
-          <i class="fa-solid fa-receipt text-xs"></i>
-          <span class="hidden sm:inline">Tra cứu</span>
-        </button>
+        <a href="cart.html" aria-label="Giỏ hàng" title="Giỏ hàng" class="w-9 h-9 rounded hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-primary-600 transition flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-bag-shopping text-[15px]"></i>
+        </a>
 
-        <a href="cart.html" aria-label="Giỏ hàng" class="p-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 transition">
-          <i class="fa-solid fa-bag-shopping text-base"></i>
+        <a href="profile.html" aria-label="Tài khoản" title="Tài khoản" class="w-9 h-9 rounded hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 hover:text-primary-600 transition flex items-center justify-center shrink-0">
+          <i class="fa-regular fa-user text-[15px]"></i>
         </a>
-        <a href="profile.html" aria-label="Tài khoản" class="p-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 transition">
-          <i class="fa-regular fa-user text-base"></i>
-        </a>
-        <a href="login.html" class="hidden sm:inline-block text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-ink dark:hover:text-white px-2.5 py-2 transition">Đăng nhập</a>
-        <a href="register.html" class="hidden sm:inline-block bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-2 rounded transition">Đăng ký</a>
+
+        <span class="hidden sm:inline-block w-px h-5 bg-stone-300 dark:bg-stone-700 mx-1"></span>
+
+        <a href="login.html" class="hidden sm:inline-flex items-center whitespace-nowrap text-sm font-medium text-stone-700 dark:text-stone-300 hover:text-ink dark:hover:text-white px-2.5 py-2 transition shrink-0">Đăng nhập</a>
+        <a href="register.html" class="hidden sm:inline-flex items-center whitespace-nowrap bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-4 py-2 rounded transition shrink-0">Đăng ký</a>
 
         <!-- Mobile Menu Button -->
-        <button id="mobile-menu-button" aria-label="Mở menu" class="lg:hidden text-xl text-stone-800 dark:text-stone-200 p-1.5">
+        <button id="mobile-menu-button" aria-label="Mở menu" class="lg:hidden w-9 h-9 flex items-center justify-center text-xl text-stone-800 dark:text-stone-200 shrink-0">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
