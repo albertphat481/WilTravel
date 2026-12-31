@@ -2,482 +2,126 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>WILTravel - Đăng ký</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="images/favicon.png?v=2" type="image/png">
+  <title>Đăng ký — WILTravel</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            primary: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#08854e',
-              600: '#06693D', // Match original forest green logo color
-              700: '#044d2d',
-              800: '#033b22',
-              900: '#012113',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-  <style>
-    .register-bg {
-      background-size: cover;
-      background-position: center;
-      transition: background-image 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-      min-height: 100vh;
-    }
-
-    @media (max-width: 768px) {
-      .register-bg {
-        background-position: center;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="css/editorial.css">
 </head>
-<body class="font-jakarta bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
+<body class="min-h-screen bg-[#faf9f6] text-[#181816] dark:bg-[#0f1411] dark:text-[#eceae4]">
 
-  <div id="register-bg" class="register-bg flex items-center justify-center p-4 sm:p-6">
-    <div class="max-w-md w-full bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden relative">
-
-      <!-- Nút Quay lại -->
-      <a href="index.html" 
-         class="absolute top-6 left-6 flex items-center gap-2 text-white hover:text-green-300 transition z-10 bg-black/30 px-4 py-2 rounded-full backdrop-blur-sm">
-        <i class="fa-solid fa-arrow-left text-xl"></i>
-        <span class="font-medium">Quay lại</span>
-      </a>
-
-      <div class="p-8 text-center border-b pt-16">
-        <img src="images/logo-transparent.png" alt="WILTravel" class="h-12 mx-auto mb-4 dark:hidden">
-        <img src="images/logo-footer.png" alt="WILTravel" class="h-12 mx-auto mb-4 hidden dark:block">
-        <h1 class="text-2xl font-bold text-gray-800 dark:text-slate-100">Tạo tài khoản mới</h1>
-        <p class="text-gray-500 dark:text-slate-400 mt-1">Tham gia cùng WILTravel ngay hôm nay</p>
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left editorial photo panel -->
+    <div class="hidden lg:flex lg:col-span-6 relative overflow-hidden bg-stone-900">
+      <img src="images/hero1.jpg" alt="Đại Nội Huế" class="w-full h-full object-cover opacity-85">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20"></div>
+      <div class="relative z-10 p-12 flex flex-col justify-between text-white w-full">
+        <a href="index.html" class="inline-flex items-center gap-2 text-sm text-white/90 hover:text-white transition">
+          <i class="fa-solid fa-arrow-left text-xs"></i> Về trang chủ
+        </a>
+        <div class="max-w-md">
+          <p class="text-xs uppercase tracking-[0.16em] text-stone-300 mb-3">Thành viên WILTravel</p>
+          <h2 class="font-serif text-4xl font-semibold leading-tight mb-4">Tạo tài khoản để đặt tour nhanh và lưu hành trình yêu thích.</h2>
+          <p class="text-sm text-stone-200/90 leading-relaxed">Hỗ trợ cập nhật ảnh đại diện cá nhân, đồng bộ đơn đặt tour và vé máy bay qua API mới.</p>
+        </div>
       </div>
+    </div>
 
-      <div class="p-8 space-y-6">
-        <!-- Google Sign Up -->
-        <div id="googleButton" class="flex justify-center"></div>
-        
-        <!-- Developer Tip for Google Auth -->
-        <div id="google-dev-tip" class="hidden mt-2 p-3 bg-blue-50 dark:bg-slate-805/40 rounded-xl border border-blue-150 dark:border-blue-900/30 text-xs text-blue-700 dark:text-blue-350">
-          <p class="font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Chế độ chạy thử nghiệm (Local File)</p>
-          <p class="mt-1">Để dùng đăng ký Google thật, hãy khởi động server bằng lệnh <code>node server.js</code> và truy cập qua <code>http://localhost:3000/register.html</code>.</p>
+    <!-- Right form panel -->
+    <div class="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md">
+        <div class="mb-7">
+          <a href="index.html" class="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-[#0b5d3b] mb-6 lg:hidden">
+            <i class="fa-solid fa-arrow-left text-xs"></i> Trang chủ
+          </a>
+          <img src="images/logo-transparent.png?v=1.0.1" alt="WILTravel" class="h-9 mb-6 dark:hidden">
+          <img src="images/logo-footer.png" alt="WILTravel" class="h-9 mb-6 hidden dark:block">
+          <h1 class="font-serif text-3xl font-semibold text-[#181816] dark:text-stone-100">Đăng ký tài khoản</h1>
+          <p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">Chỉ mất chưa đầy 1 phút để bắt đầu.</p>
         </div>
 
+        <div id="reg-alert" class="hidden mb-5 px-4 py-3 rounded border text-sm"></div>
 
-        <div class="relative">
-          <div class="absolute inset-0 flex items-center">
-            <div class="w-full border-t border-gray-300"></div>
-          </div>
-          <div class="relative flex justify-center text-sm">
-            <span class="px-4 bg-white text-gray-500 dark:text-slate-400">Hoặc đăng ký bằng email</span>
-          </div>
-        </div>
-
-        <form id="registerForm" onsubmit="handleRegister(event)">
-          <div class="grid grid-cols-2 gap-4">
+        <form onsubmit="handleRegister(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-2">Họ</label>
-              <input type="text" id="first-name" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500" required>
+              <label for="last-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Họ &amp; tên đệm</label>
+              <input type="text" id="last-name" required placeholder="Nguyễn Văn"
+                     class="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded focus:outline-none focus:border-[#0b5d3b] text-sm">
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-2">Tên</label>
-              <input type="text" id="last-name" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500" required>
+              <label for="first-name" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Tên</label>
+              <input type="text" id="first-name" required placeholder="An"
+                     class="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded focus:outline-none focus:border-[#0b5d3b] text-sm">
             </div>
           </div>
 
-          <div class="mt-5">
-            <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-2">Email</label>
-            <input type="email" id="register-email" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500" placeholder="Nhập email của bạn" required>
+          <div>
+            <label for="register-email" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Email</label>
+            <input type="email" id="register-email" required placeholder="ban@email.com"
+                   class="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded focus:outline-none focus:border-[#0b5d3b] text-sm">
           </div>
 
-          <div class="mt-5">
-            <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-2">Số điện thoại</label>
-            <div class="flex gap-3">
-              <select id="country-code" class="w-32 px-4 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500">
-                <option value="+84">+84 (Việt Nam)</option>
-                <option value="+1">+1 (Mỹ/Canada)</option>
-                <option value="+44">+44 (Anh)</option>
-                <option value="+81">+81 (Nhật Bản)</option>
-                <option value="+86">+86 (Trung Quốc)</option>
-                <option value="+91">+91 (Ấn Độ)</option>
-              </select>
-              <input type="tel" id="phone" class="flex-1 px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500" placeholder="905 025 737" required>
-            </div>
+          <div>
+            <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Số điện thoại</label>
+            <input type="tel" id="phone" required placeholder="0905 025 737"
+                   class="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded focus:outline-none focus:border-[#0b5d3b] text-sm">
           </div>
 
-          <div class="mt-5 relative">
-            <label class="block text-sm font-medium text-gray-700 dark:text-slate-200 mb-2">Mật khẩu</label>
-            <input type="password" id="password" oninput="checkPasswordStrength()" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-green-500 pr-12" placeholder="Nhập mật khẩu" required>
-            <button type="button" onclick="togglePassword()" class="absolute right-5 top-11 text-gray-400 hover:text-gray-600 dark:text-slate-300">
-              <i id="eye-icon" class="fa-solid fa-eye"></i>
-            </button>
-            <p id="password-strength" class="text-sm text-gray-500 dark:text-slate-400 mt-2">Mật khẩu nên gồm ít nhất 8 ký tự, chữ hoa và số.</p>
+          <div>
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Mật khẩu</label>
+            <input type="password" id="password" required minlength="6" placeholder="Tối thiểu 6 ký tự"
+                   class="w-full px-3.5 py-2.5 bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded focus:outline-none focus:border-[#0b5d3b] text-sm">
           </div>
 
-          <button type="submit" class="w-full mt-8 bg-primary-600 dark:bg-primary-700 hover:bg-primary-700 dark:hover:bg-primary-600 text-white font-semibold py-4 rounded-2xl text-lg">
-            Đăng ký
+          <button type="submit" id="reg-btn"
+                  class="w-full bg-[#0b5d3b] hover:bg-[#094b30] text-white font-semibold py-3 rounded text-sm transition mt-2">
+            Tạo tài khoản
           </button>
         </form>
-      </div>
 
-      <div class="p-6 bg-gray-50 dark:bg-slate-800/50 text-center border-t">
-        <p class="text-gray-600 dark:text-slate-300">
-          Đã có tài khoản? 
-          <a href="login.html" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline">Đăng nhập</a>
+        <p class="mt-6 pt-6 border-t border-stone-200 dark:border-stone-800 text-sm text-stone-600 dark:text-stone-400">
+          Đã có tài khoản? <a href="login.html" class="text-[#0b5d3b] dark:text-[#7fc09c] font-semibold hover:underline">Đăng nhập</a>
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Google Account Chooser Modal (Custom Simulated OAuth) -->
-  <div id="googleModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-[60] p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-gray-100 flex flex-col">
-      <!-- Modal Header -->
-      <div class="p-6 text-center border-b relative">
-        <button onclick="closeGoogleModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:text-slate-300 text-2xl font-bold">×</button>
-        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" class="w-10 h-10 mx-auto mb-2">
-        <h2 class="text-xl font-bold text-gray-800 dark:text-slate-100">Đăng ký bằng Google</h2>
-        <p class="text-xs text-gray-500 dark:text-slate-400 mt-1">để tiếp tục đến <span class="font-semibold text-primary-600 dark:text-primary-400">WILTravel</span></p>
-      </div>
-      
-      <!-- Account Options -->
-      <div class="p-6 space-y-3">
-        <!-- Account 1 -->
-        <button onclick="selectGoogleAccount('Nguyễn', 'Văn A', 'nguyen@gmail.com')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-gray-50 dark:bg-slate-800/50 border border-gray-200 transition text-left">
-          <div class="w-10 h-10 rounded-full bg-primary-600 dark:bg-primary-700 text-white flex items-center justify-center font-bold text-lg">A</div>
-          <div class="flex-1">
-            <p class="font-bold text-sm text-gray-800 dark:text-slate-100">Nguyễn Văn A</p>
-            <p class="text-xs text-gray-500 dark:text-slate-400">nguyen@gmail.com</p>
-          </div>
-          <span class="text-xs text-primary-600 dark:text-primary-400 font-semibold bg-green-50 px-2 py-1 rounded-full">Lưu tài khoản</span>
-        </button>
-
-        <!-- Account 2 -->
-        <button onclick="selectGoogleAccount('Trần', 'Thị B', 'tranb@gmail.com')" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-gray-50 dark:bg-slate-800/50 border border-gray-200 transition text-left">
-          <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-lg">B</div>
-          <div class="flex-1">
-            <p class="font-bold text-sm text-gray-800 dark:text-slate-100">Trần Thị B</p>
-            <p class="text-xs text-gray-500 dark:text-slate-400">tranb@gmail.com</p>
-          </div>
-        </button>
-
-        <!-- Use another account input toggler -->
-        <button onclick="toggleCustomGoogleAccount()" class="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-gray-50 dark:bg-slate-800/50 border border-gray-200 transition text-left">
-          <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 flex items-center justify-center text-lg"><i class="fa-solid fa-user-plus"></i></div>
-          <div class="flex-grow">
-            <p class="font-bold text-sm text-gray-800 dark:text-slate-100">Sử dụng tài khoản khác</p>
-            <p class="text-xs text-gray-400">Đăng ký bằng email Google bất kỳ</p>
-          </div>
-        </button>
-
-        <!-- Custom Account Fields -->
-        <div id="custom-google-fields" class="hidden bg-gray-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-gray-200 space-y-3">
-          <div>
-            <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Họ và Tên đệm</label>
-            <input type="text" id="g-lastname" placeholder="Ví dụ: Nguyễn" class="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-green-500">
-          </div>
-          <div>
-            <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Tên</label>
-            <input type="text" id="g-firstname" placeholder="Ví dụ: Minh" class="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-green-500">
-          </div>
-          <div>
-            <label class="block text-xs text-gray-600 dark:text-slate-300 mb-1">Địa chỉ Email</label>
-            <input type="email" id="g-email" placeholder="example@gmail.com" class="w-full px-4 py-2 text-sm border border-gray-300 rounded-xl focus:outline-none focus:border-green-500">
-          </div>
-          <button onclick="submitCustomGoogleAccount()" class="w-full bg-primary-600 dark:bg-primary-700 hover:bg-primary-700 dark:hover:bg-primary-600 text-white font-semibold py-2 rounded-xl text-sm transition">Tiếp tục</button>
-        </div>
-      </div>
-      
-      <!-- Footer terms -->
-      <div class="p-6 bg-gray-50 dark:bg-slate-800/50 text-center text-[10px] text-gray-400 border-t">
-        Để tiếp tục, Google sẽ chia sẻ tên, địa chỉ email, tùy chọn ngôn ngữ và ảnh hồ sơ của bạn với WILTravel.
-      </div>
-    </div>
-  </div>
-
-  <script src="js/app.js?v=2.2.0"></script>
+  <script src="js/site-shell.js?v=1.0"></script>
   <script>
-    // Enhanced Background Carousel cho Register
-    const bgImages = [
-      "images/hero1.jpg",
-      "images/hero2.jpg",
-      "images/hero3.jpg",
-      "images/hero4.jpg",
-      "images/hero5.jpg",
-      "images/hero6.jpg",
-      "images/hero7.jpg",
-      "images/hero8.jpg",
-      "images/login-bg1.jpg",
-      "images/login-bg2.jpg",
-      "images/login-bg3.jpg",
-      "images/login-bg4.jpg",
-      "images/login-bg5.jpg",
-      "images/login-bg6.jpg"
-    ];
-    const gradients = [
-      "linear-gradient(135deg, #0f4c75 0%, #1b6ca8 100%)",
-      "linear-gradient(135deg, #134e5e 0%, #71b280 100%)",
-      "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-      "linear-gradient(135deg, #16a085 0%, #f4d03f 100%)",
-      "linear-gradient(135deg, #c0392b 0%, #e74c3c 100%)",
-      "linear-gradient(135deg, #8e44ad 0%, #c0392b 100%)",
-      "linear-gradient(135deg, #2980b9 0%, #6dd5fa 100%)",
-      "linear-gradient(135deg, #0f2027 0%, #2c5364 100%)",
-      "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-      "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-      "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
-      "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-      "linear-gradient(135deg, #30cfd0 0%, #330867 100%)",
-      "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)"
-    ];
-    let currentBg = 0;
-    let autoPlayInterval;
-    let isAutoPlaying = true;
-    const registerBg = document.getElementById('register-bg');
-
-    function changeBackground() {
-      currentBg = (currentBg + 1) % bgImages.length;
-      const bgImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${bgImages[currentBg]}'), ${gradients[currentBg]}`;
-      registerBg.style.backgroundImage = bgImage;
-      registerBg.style.backgroundSize = 'cover';
-      registerBg.style.backgroundPosition = 'center';
+    function showAlert(msg, ok = false) {
+      const el = document.getElementById('reg-alert');
+      el.className = ok
+        ? 'mb-5 px-4 py-3 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 text-sm'
+        : 'mb-5 px-4 py-3 rounded border border-rose-300 bg-rose-50 text-rose-800 text-sm';
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
-
-    function startAutoPlay() {
-      if (!isAutoPlaying) return;
-      autoPlayInterval = setInterval(changeBackground, 4000);
-    }
-
-    function stopAutoPlay() {
-      clearInterval(autoPlayInterval);
-    }
-
-    function resetAutoPlay() {
-      stopAutoPlay();
-      if (isAutoPlaying) startAutoPlay();
-    }
-
-    // Pause on hover
-    registerBg.addEventListener('mouseenter', stopAutoPlay);
-    registerBg.addEventListener('mouseleave', resetAutoPlay);
-
-    // Render Custom Google Sign-In Button or Load Real GSI
-    function initGoogleAuth() {
-      const container = document.getElementById("googleButton");
-      if (!container) return;
-
-      if (window.location.protocol === 'file:') {
-        const devTip = document.getElementById('google-dev-tip');
-        if (devTip) devTip.classList.remove('hidden');
-        // Render custom simulated button
-        container.innerHTML = `
-          <button onclick="openGooglePopup()" type="button" class="w-full border border-gray-300 rounded-full py-3.5 flex items-center justify-center gap-3 hover:bg-gray-50 dark:bg-slate-800/50 transition shadow-sm bg-white">
-            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-              <path fill="#ea4335" d="M12 5.04c1.67 0 3.17.57 4.35 1.7l3.25-3.25C17.63 1.57 14.97 1 12 1 7.24 1 3.2 3.73 1.25 7.72l3.96 3.07C6.15 7.7 8.84 5.04 12 5.04z"/>
-              <path fill="#4285f4" d="M23.49 12.27c0-.81-.07-1.6-.2-2.3H12v4.51h6.46c-.29 1.48-1.12 2.73-2.38 3.58l3.7 2.87c2.16-2 3.71-4.94 3.71-8.66z"/>
-              <path fill="#fbbc05" d="M5.21 10.79c-.24-.72-.38-1.5-.38-2.3s.14-1.58.38-2.3L1.25 3.12C.45 4.74 0 6.56 0 8.5s.45 3.76 1.25 5.38l3.96-3.09z"/>
-              <path fill="#34a853" d="M12 23c3.24 0 5.97-1.07 7.96-2.92l-3.7-2.87c-1.03.69-2.35 1.1-3.96 1.1-3.16 0-5.85-2.66-6.79-5.75l-3.96 3.07C3.2 20.27 7.24 23 12 23z"/>
-            </svg>
-            <span class="font-semibold text-gray-700 dark:text-slate-200 text-sm">Đăng ký bằng Google</span>
-          </button>`;
-      } else {
-        // Load official Google identity services library
-        if (!document.getElementById('gsi-script')) {
-          const script = document.createElement('script');
-          script.id = 'gsi-script';
-          script.src = 'https://accounts.google.com/gsi/client';
-          script.async = true;
-          script.defer = true;
-          script.onload = () => setupRealGoogleGSI();
-          document.head.appendChild(script);
-        } else {
-          setupRealGoogleGSI();
-        }
-      }
-    }
-
-    function setupRealGoogleGSI() {
-      if (typeof google === 'undefined') return;
-      google.accounts.id.initialize({
-        client_id: '1038953243276-5c2dil5umbcse4jnmb5443mh12bea6gu.apps.googleusercontent.com',
-        callback: handleRealGoogleCredential
-      });
-      google.accounts.id.renderButton(
-        document.getElementById("googleButton"),
-        { theme: "outline", size: "large", width: "380", text: "signup_with" }
-      );
-    }
-
-    // Decode JWT from GSI client response
-    function decodeJwt(token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-        }).join(''));
-        return JSON.parse(jsonPayload);
-      } catch (e) {
-        console.error("JWT Decode error:", e);
-        return null;
-      }
-    }
-
-    async function handleRealGoogleCredential(response) {
-      const payload = decodeJwt(response.credential);
-      if (payload) {
-        const lastName = payload.family_name || '';
-        const firstName = payload.given_name || '';
-        const email = payload.email;
-        await selectGoogleAccount(lastName, firstName, email, response.credential);
-      } else {
-        alert("Có lỗi xảy ra khi nhận diện Google.");
-      }
-    }
-
-    // Google Sign-In Actions
-    async function selectGoogleAccount(lastName, firstName, email, credential = null) {
-      const res = await googleLogin(lastName, firstName, email, credential);
-      if (res.success) {
-        showRegisterSuccess();
-      } else {
-        alert('✗ Đăng ký thất bại: ' + res.message);
-      }
-    }
-
-    // Popup Control for local file simulation
-    let googlePopup = null;
-    function openGooglePopup() {
-      const width = 500;
-      const height = 620;
-      const left = (window.screen.width / 2) - (width / 2);
-      const top = (window.screen.height / 2) - (height / 2);
-      googlePopup = window.open('google-login.html', 'GoogleLoginPopup', 
-        `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes,status=no`
-      );
-    }
-
-    // Listen for messages from Google popup
-    window.addEventListener('message', async function(event) {
-      if (event.data && event.data.type === 'GOOGLE_LOGIN_SUCCESS') {
-        const u = event.data.user;
-        await selectGoogleAccount(u.lastName, u.firstName, u.email);
-      }
-    });
-
-    function showRegisterSuccess() {
-      const html = `
-        <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-10 text-center max-w-sm mx-4 shadow-2xl">
-            <i class="fa-solid fa-circle-check text-green-500 text-6xl mb-4"></i>
-            <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100">Đăng ký & Đăng nhập thành công!</h2>
-            <p class="text-gray-600 dark:text-slate-300 mt-2">Đang chuyển hướng về trang chủ...</p>
-          </div>
-        </div>`;
-      document.body.insertAdjacentHTML('beforeend', html);
-      setTimeout(() => {
-        window.location.href = "index.html";
-      }, 1500);
-    }
-
-    function validateEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    // Toggle Password Visibility
-    function togglePassword() {
-      const pass = document.getElementById('password');
-      const icon = document.getElementById('eye-icon');
-      if (pass.type === "password") {
-        pass.type = "text";
-        icon.classList.replace('fa-eye', 'fa-eye-slash');
-      } else {
-        pass.type = "password";
-        icon.classList.replace('fa-eye-slash', 'fa-eye');
-      }
-    }
-
-    // Simple Password Strength Indicator
-    function checkPasswordStrength() {
-      const pass = document.getElementById('password').value;
-      const desc = document.getElementById('password-strength');
-      if (!pass) {
-        desc.textContent = "Mật khẩu nên gồm ít nhất 8 ký tự, chữ hoa và số.";
-        desc.className = "text-sm text-gray-500 dark:text-slate-400 mt-2";
-        return;
-      }
-      if (pass.length < 6) {
-        desc.textContent = "❌ Mật khẩu quá ngắn (tối thiểu 6 ký tự).";
-        desc.className = "text-sm text-red-500 mt-2 font-medium";
-      } else if (pass.length < 8) {
-        desc.textContent = "⚠️ Mật khẩu trung bình (nên từ 8 ký tự trở lên).";
-        desc.className = "text-sm text-yellow-600 mt-2 font-medium";
-      } else {
-        desc.textContent = "✅ Mật khẩu mạnh và an toàn.";
-        desc.className = "text-sm text-primary-600 dark:text-primary-400 mt-2 font-medium";
-      }
-    }
-
-    function handleEscapeKey(event) {
-      if (event.key === 'Escape') {
-        // no-op here since no forgot modal in register.html
-      }
-    }
-
-    window.onload = () => {
-      initGoogleAuth();
-      changeBackground(); // Initialize first background
-      startAutoPlay(); // Start enhanced carousel
-      document.addEventListener('keydown', handleEscapeKey);
-    };
 
     async function handleRegister(e) {
       e.preventDefault();
-      const firstName = document.getElementById('first-name').value.trim();
-      const lastName = document.getElementById('last-name').value.trim();
-      const email = document.getElementById('register-email').value.trim();
-      const countryCode = document.getElementById('country-code').value;
-      const phone = countryCode + ' ' + document.getElementById('phone').value.trim();
-      const password = document.getElementById('password').value;
+      const btn = document.getElementById('reg-btn');
+      btn.disabled = true;
+      btn.textContent = 'Đang tạo tài khoản...';
 
-      if (!validateEmail(email)) {
-        alert('Vui lòng nhập email hợp lệ!');
-        return;
-      }
+      const res = await window.wilAuth.register({
+        firstName: document.getElementById('first-name').value.trim(),
+        lastName: document.getElementById('last-name').value.trim(),
+        email: document.getElementById('register-email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        password: document.getElementById('password').value
+      });
 
-      // Register user through shared script
-      const res = await registerUser(firstName, lastName, email, phone, password);
-      if (res.success) {
-        // Also auto login for convenience
-        await loginUser(email, password);
-        showRegisterSuccess();
+      if (res && res.success) {
+        showAlert('Đăng ký thành công! Đang chuyển tới trang cá nhân...', true);
+        setTimeout(() => { window.location.href = 'profile.html'; }, 600);
       } else {
-        alert('✗ Đăng ký thất bại: ' + res.message);
+        showAlert((res && res.message) || 'Không thể đăng ký tài khoản.');
+        btn.disabled = false;
+        btn.textContent = 'Tạo tài khoản';
       }
     }
-  </script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (typeof AOS !== 'undefined') {
-        AOS.init({ duration: 800, once: true });
-      }
-    });
   </script>
 </body>
 </html>

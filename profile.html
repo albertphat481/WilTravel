@@ -3,448 +3,293 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WILTravel - Tài Khoản Cá Nhân</title>
+  <link rel="icon" href="images/favicon.png?v=2" type="image/png">
+  <title>Tài khoản — WILTravel</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            primary: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#08854e',
-              600: '#06693D', // Match original forest green logo color
-              700: '#044d2d',
-              800: '#033b22',
-              900: '#012113',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-  <style>
-    .nav-tab.active { border-bottom: 3px solid #16a34a; color: #16a34a; }
-  </style>
+  <link rel="stylesheet" href="css/editorial.css">
 </head>
-<body class="font-jakarta bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
+<body class="min-h-screen bg-[#faf9f6] text-[#181816] dark:bg-[#0f1411] dark:text-[#eceae4]">
 
-  <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-md fixed w-full z-50 border-b border-gray-100 dark:border-white/10 transition-colors duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-      <a href="index.html" class="flex items-center gap-3">
-        <img src="images/logo-transparent.png" alt="WILTravel" class="h-9 sm:h-11 w-auto dark:hidden">
-        <img src="images/logo-footer.png" alt="WILTravel" class="h-9 sm:h-11 w-auto hidden dark:block">
-      </a>
-      <div class="flex gap-4">
-        <a href="tours.html" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400">Mua Hàng</a>
-        <a href="#" onclick="logout()" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400">Đăng Xuất</a>
-      </div>
-    </div>
-  </nav>
+  <!-- Navbar replaced by js/site-shell.js -->
+  <nav class="wil-nav h-16"></nav>
 
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 pt-24">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-      <!-- Sidebar -->
-      <div class="md:col-span-1">
-        <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6">
-          <div class="text-center mb-6">
-            <div class="w-20 h-20 mx-auto bg-primary-600 dark:bg-primary-700 rounded-full flex items-center justify-center text-white text-3xl mb-4">
-              <i class="fa-solid fa-user"></i>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+    <div id="status-banner" class="hidden mb-6 px-4 py-3 rounded border text-sm"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Sidebar with Profile Picture Upload -->
+      <aside class="lg:col-span-4 space-y-5">
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md p-6">
+          <div class="flex flex-col items-center text-center">
+            <div class="relative mb-4 group">
+              <div id="avatar-preview" class="w-24 h-24 rounded-full bg-[#0b5d3b] text-white flex items-center justify-center text-3xl font-semibold overflow-hidden border-2 border-stone-200 dark:border-stone-700">
+                U
+              </div>
+              <label for="avatar-file-input" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#181816] text-white flex items-center justify-center cursor-pointer hover:bg-[#0b5d3b] transition border-2 border-white dark:border-stone-900" title="Đổi ảnh đại diện">
+                <i class="fa-solid fa-camera text-xs"></i>
+              </label>
+              <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
             </div>
-            <h3 class="font-bold text-gray-800 dark:text-slate-100">Nguyễn Văn A</h3>
-            <p class="text-sm text-gray-600 dark:text-slate-300">nguyen@email.com</p>
+
+            <h1 id="sidebar-name" class="font-serif text-xl font-semibold text-[#181816] dark:text-stone-100">Người dùng</h1>
+            <p id="sidebar-email" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5"></p>
+            <p id="sidebar-bio" class="text-xs text-stone-600 dark:text-stone-300 mt-2 max-w-[220px]"></p>
+
+            <div class="flex gap-2 mt-4">
+              <label for="avatar-file-input" class="px-3 py-1.5 rounded border border-stone-300 dark:border-stone-700 hover:border-[#0b5d3b] text-xs font-medium cursor-pointer transition">
+                Tải ảnh lên
+              </label>
+              <button type="button" onclick="removeAvatar()" class="px-3 py-1.5 rounded border border-stone-200 dark:border-stone-700 text-stone-500 hover:text-rose-600 text-xs font-medium transition">
+                Xóa ảnh
+              </button>
+            </div>
           </div>
 
-          <div class="space-y-3">
-            <button onclick="switchTab('profile')" class="nav-tab active w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:bg-slate-800 transition font-medium text-gray-700 dark:text-slate-200">
-              <i class="fa-solid fa-user mr-2"></i>Hồ Sơ
+          <div class="h-px bg-stone-200 dark:bg-stone-800 my-5"></div>
+
+          <div class="space-y-1 text-sm font-medium">
+            <button onclick="switchTab('profile', this)" class="profile-tab active w-full text-left px-3.5 py-2.5 rounded bg-[#f3f0e8] dark:bg-stone-800 text-[#0b5d3b] dark:text-[#7fc09c] flex items-center gap-2.5">
+              <i class="fa-regular fa-user w-4 text-center"></i> Hồ sơ cá nhân
             </button>
-            <button onclick="switchTab('bookings')" class="nav-tab w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:bg-slate-800 transition font-medium text-gray-700 dark:text-slate-200">
-              <i class="fa-solid fa-bookmark mr-2"></i>Đơn Đặt
+            <button onclick="switchTab('orders', this)" class="profile-tab w-full text-left px-3.5 py-2.5 rounded hover:bg-[#f3f0e8] dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 flex items-center gap-2.5">
+              <i class="fa-solid fa-suitcase w-4 text-center"></i> Đơn đặt &amp; lịch sử
             </button>
-            <button onclick="switchTab('settings')" class="nav-tab w-full text-left px-4 py-3 rounded-lg hover:bg-gray-100 dark:bg-slate-800 transition font-medium text-gray-700 dark:text-slate-200">
-              <i class="fa-solid fa-gear mr-2"></i>Cài Đặt
+            <button onclick="switchTab('security', this)" class="profile-tab w-full text-left px-3.5 py-2.5 rounded hover:bg-[#f3f0e8] dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 flex items-center gap-2.5">
+              <i class="fa-solid fa-lock w-4 text-center"></i> Bảo mật &amp; mật khẩu
+            </button>
+            <button onclick="window.wilAuth.logout()" class="w-full text-left px-3.5 py-2.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 flex items-center gap-2.5 mt-2">
+              <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Đăng xuất
             </button>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <!-- Content -->
-      <div class="md:col-span-3">
+      <!-- Main Content -->
+      <section class="lg:col-span-8">
         <!-- Profile Tab -->
-        <div id="profile-tab" class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
-          <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">Thông Tin Cá Nhân</h2>
-          <form onsubmit="updateProfile(event)" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="tab-profile" class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md p-6 sm:p-8">
+          <div class="mb-6 border-b border-stone-200 dark:border-stone-800 pb-4">
+            <h2 class="font-serif text-2xl font-semibold">Thông tin cá nhân</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Thông tin được đồng bộ qua API tài khoản WILTravel.</p>
+          </div>
+
+          <form onsubmit="saveProfile(event)" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">Họ</label>
-                <input type="text" id="profile-lastname" required class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                <label for="lastName" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Họ &amp; tên đệm</label>
+                <input id="lastName" type="text" required class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm focus:outline-none focus:border-[#0b5d3b]">
               </div>
               <div>
-                <label class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">Tên</label>
-                <input type="text" id="profile-firstname" required class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                <label for="firstName" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Tên</label>
+                <input id="firstName" type="text" required class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm focus:outline-none focus:border-[#0b5d3b]">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Email</label>
+                <input id="email" type="email" readonly class="w-full px-3.5 py-2.5 bg-stone-100 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 rounded text-sm text-stone-500 cursor-not-allowed">
+              </div>
+              <div>
+                <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Số điện thoại</label>
+                <input id="phone" type="tel" class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm focus:outline-none focus:border-[#0b5d3b]">
               </div>
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">Email (Không thể thay đổi)</label>
-              <input type="email" id="profile-email" readonly class="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 dark:bg-slate-800/50 text-gray-500 dark:text-slate-400 cursor-not-allowed">
+              <label for="address" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Địa chỉ</label>
+              <input id="address" type="text" placeholder="Quận/Huyện, Tỉnh/Thành phố" class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm focus:outline-none focus:border-[#0b5d3b]">
             </div>
 
             <div>
-              <label class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">Số Điện Thoại</label>
-              <input type="tel" id="profile-phone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+              <label for="bio" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Giới thiệu ngắn</label>
+              <textarea id="bio" rows="3" maxlength="300" placeholder="Sở thích du lịch của bạn..." class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm focus:outline-none focus:border-[#0b5d3b]"></textarea>
             </div>
 
-            <div>
-              <label class="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">Địa Chỉ</label>
-              <input type="text" id="profile-address" required class="w-full px-4 py-3 border border-gray-300 rounded-lg">
-            </div>
-
-            <button type="submit" class="bg-primary-600 dark:bg-primary-700 text-white font-bold py-3 px-6 rounded-lg hover:bg-primary-700 dark:hover:bg-primary-600 transition">
-              Cập Nhật Thông Tin
+            <button type="submit" id="save-profile-btn" class="bg-[#0b5d3b] hover:bg-[#094b30] text-white font-semibold px-6 py-2.5 rounded text-sm transition">
+              Lưu thay đổi
             </button>
           </form>
         </div>
 
-        <!-- Bookings Tab -->
-        <div id="bookings-tab" class="hidden bg-white dark:bg-slate-800 rounded-lg shadow-md p-8">
-          <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">Lịch sử giao dịch</h2>
-          <div class="flex gap-6 border-b border-gray-150 dark:border-white/10 mb-6">
-            <button onclick="switchBookingSubTab('tours')" id="subtab-tours-btn" class="subtab-btn pb-3 text-sm font-semibold border-b-2 border-primary-600 text-primary-600 cursor-pointer">
-              <i class="fa-solid fa-suitcase mr-1.5"></i>Tour du lịch
-            </button>
-            <button onclick="switchBookingSubTab('flights')" id="subtab-flights-btn" class="subtab-btn pb-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-white cursor-pointer">
-              <i class="fa-solid fa-plane mr-1.5"></i>Vé máy bay
-            </button>
+        <!-- Orders Tab -->
+        <div id="tab-orders" class="hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md p-6 sm:p-8">
+          <div class="mb-6 border-b border-stone-200 dark:border-stone-800 pb-4">
+            <h2 class="font-serif text-2xl font-semibold">Đơn đặt &amp; lịch sử</h2>
           </div>
-          <div id="tours-orders-list" class="space-y-6"></div>
-          <div id="flights-orders-list" class="space-y-6 hidden"></div>
+          <div id="orders-container" class="space-y-4 text-sm text-stone-600 dark:text-stone-400"></div>
         </div>
 
-        <!-- Settings Tab -->
-        <div id="settings-tab" class="hidden">
-          <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">Cài Đặt</h2>
-          <div class="space-y-6">
-            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6">
-              <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-gray-800 dark:text-slate-100">Nhận Thông Báo Email</h3>
-                <input type="checkbox" checked class="w-5 h-5 accent-green-600">
-              </div>
-              <p class="text-sm text-gray-600 dark:text-slate-300">Nhận email khi có ưu đãi mới</p>
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md p-6">
-              <h3 class="font-bold text-gray-800 dark:text-slate-100 mb-4">Đổi Mật Khẩu</h3>
-              <div class="space-y-4">
-                <input type="password" id="pwd-current" placeholder="Mật khẩu hiện tại" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
-                <input type="password" id="pwd-new" placeholder="Mật khẩu mới" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
-                <input type="password" id="pwd-confirm" placeholder="Xác nhận mật khẩu" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
-                <button type="button" onclick="changePassword()" class="bg-primary-600 dark:bg-primary-700 text-white font-bold py-2 px-4 rounded-lg hover:bg-primary-700 dark:hover:bg-primary-600">
-                  Đổi Mật Khẩu
-                </button>
-              </div>
-            </div>
+        <!-- Security Tab -->
+        <div id="tab-security" class="hidden bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md p-6 sm:p-8">
+          <div class="mb-6 border-b border-stone-200 dark:border-stone-800 pb-4">
+            <h2 class="font-serif text-2xl font-semibold">Đổi mật khẩu</h2>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Mật khẩu được mã hóa bằng scrypt trên máy chủ.</p>
           </div>
+          <form onsubmit="submitPasswordChange(event)" class="space-y-4 max-w-md">
+            <div>
+              <label for="pwd-current" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Mật khẩu hiện tại</label>
+              <input id="pwd-current" type="password" required class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm">
+            </div>
+            <div>
+              <label for="pwd-new" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Mật khẩu mới</label>
+              <input id="pwd-new" type="password" required minlength="6" class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm">
+            </div>
+            <div>
+              <label for="pwd-confirm" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Nhập lại mật khẩu mới</label>
+              <input id="pwd-confirm" type="password" required minlength="6" class="w-full px-3.5 py-2.5 bg-[#faf9f6] dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-sm">
+            </div>
+            <button type="submit" class="bg-[#0b5d3b] hover:bg-[#094b30] text-white font-semibold px-6 py-2.5 rounded text-sm transition">
+              Cập nhật mật khẩu
+            </button>
+          </form>
         </div>
-      </div>
+      </section>
     </div>
-  </section>
+  </main>
 
-  <script src="js/app.js?v=2.2.0"></script>
+  <script src="js/site-shell.js?v=1.0"></script>
   <script>
-    function switchTab(tab) {
-      document.querySelectorAll('[id$="-tab"]').forEach(el => el.classList.add('hidden'));
-      document.getElementById(tab + '-tab').classList.remove('hidden');
-      
-      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
-      event.target.closest('.nav-tab').classList.add('active');
+    function showBanner(msg, ok = true) {
+      const el = document.getElementById('status-banner');
+      el.className = ok
+        ? 'mb-6 px-4 py-3 rounded border border-emerald-300 bg-emerald-50 text-emerald-800 text-sm'
+        : 'mb-6 px-4 py-3 rounded border border-rose-300 bg-rose-50 text-rose-800 text-sm';
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
-    function initProfile() {
-      const user = getCurrentUser();
-      if (!user) {
-        alert('Vui lòng đăng nhập để xem thông tin tài khoản!');
+    function renderUser(user) {
+      if (!user) return;
+      const fullName = `${user.lastName || ''} ${user.firstName || ''}`.trim() || user.email;
+      document.getElementById('sidebar-name').textContent = fullName;
+      document.getElementById('sidebar-email').textContent = user.email || '';
+      document.getElementById('sidebar-bio').textContent = user.bio || '';
+
+      document.getElementById('firstName').value = user.firstName || '';
+      document.getElementById('lastName').value = user.lastName || '';
+      document.getElementById('email').value = user.email || '';
+      document.getElementById('phone').value = user.phone || '';
+      document.getElementById('address').value = user.address || '';
+      document.getElementById('bio').value = user.bio || '';
+
+      const box = document.getElementById('avatar-preview');
+      if (user.avatar) {
+        box.innerHTML = `<img src="${user.avatar}" alt="${fullName}" class="w-full h-full object-cover">`;
+      } else {
+        box.textContent = String(user.firstName || user.email || 'U').charAt(0).toUpperCase();
+      }
+    }
+
+    function renderOrders(user) {
+      const container = document.getElementById('orders-container');
+      const localOrders = JSON.parse(localStorage.getItem('wil_orders') || '[]');
+      const orders = (user && Array.isArray(user.orders) && user.orders.length) ? user.orders : localOrders;
+      if (!orders.length) {
+        container.innerHTML = `
+          <div class="p-6 rounded border border-dashed border-stone-300 dark:border-stone-700 text-center">
+            <p class="mb-3">Bạn chưa có đơn đặt tour nào.</p>
+            <a href="tours.html" class="inline-block bg-[#0b5d3b] text-white px-4 py-2 rounded text-xs font-semibold">Khám phá tours</a>
+          </div>`;
+        return;
+      }
+      container.innerHTML = orders.map(o => `
+        <div class="p-4 rounded border border-stone-200 dark:border-stone-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-[#181816] dark:text-stone-100">${o.tourName || o.name || 'Tour du lịch'}</p>
+            <p class="text-xs text-stone-500 mt-0.5">Ngày đi: ${o.date || 'Đang cập nhật'} · SL: ${o.quantity || 1}</p>
+          </div>
+          <p class="font-bold text-[#0b5d3b] dark:text-[#7fc09c] tabular-nums">${(Number(o.total || o.totalPayment || 0)).toLocaleString('vi-VN')}đ</p>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(name, btn) {
+      ['profile', 'orders', 'security'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.profile-tab').forEach(b => {
+        b.className = 'profile-tab w-full text-left px-3.5 py-2.5 rounded hover:bg-[#f3f0e8] dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 flex items-center gap-2.5';
+      });
+      if (btn) {
+        btn.className = 'profile-tab active w-full text-left px-3.5 py-2.5 rounded bg-[#f3f0e8] dark:bg-stone-800 text-[#0b5d3b] dark:text-[#7fc09c] flex items-center gap-2.5';
+      }
+    }
+
+    async function handleAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await window.compressAvatarFile(file, 256, 0.85);
+        const res = await window.wilAuth.uploadAvatar(dataUrl);
+        if (res && res.success) {
+          renderUser(res.user || window.wilAuth.getUser());
+          showBanner(res.message || 'Đã cập nhật ảnh đại diện!', true);
+        } else {
+          showBanner((res && res.message) || 'Không thể lưu ảnh đại diện.', false);
+        }
+      } catch (err) {
+        showBanner(err.message || 'Lỗi xử lý ảnh.', false);
+      }
+    }
+
+    async function removeAvatar() {
+      const res = await window.wilAuth.uploadAvatar('');
+      if (res && res.success) {
+        renderUser(res.user || window.wilAuth.getUser());
+        showBanner('Đã xóa ảnh đại diện.', true);
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-profile-btn');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+      const res = await window.wilAuth.updateProfile({
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        bio: document.getElementById('bio').value.trim()
+      });
+      btn.disabled = false;
+      btn.textContent = 'Lưu thay đổi';
+      if (res && res.success) {
+        renderUser(res.user || window.wilAuth.getUser());
+        showBanner(res.message || 'Cập nhật hồ sơ thành công!', true);
+      } else {
+        showBanner((res && res.message) || 'Không thể cập nhật hồ sơ.', false);
+      }
+    }
+
+    async function submitPasswordChange(e) {
+      e.preventDefault();
+      const current = document.getElementById('pwd-current').value;
+      const next = document.getElementById('pwd-new').value;
+      const confirm = document.getElementById('pwd-confirm').value;
+      if (next !== confirm) {
+        return showBanner('Mật khẩu nhập lại không khớp.', false);
+      }
+      const res = await window.wilAuth.changePassword(current, next);
+      showBanner((res && res.message) || 'Đã xử lý.', Boolean(res && res.success));
+      if (res && res.success) e.target.reset();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const local = window.wilAuth.getUser();
+      if (!local) {
         window.location.href = 'login.html';
         return;
       }
-
-      // Prefill Profile form
-      document.getElementById('profile-lastname').value = user.lastName || '';
-      document.getElementById('profile-firstname').value = user.firstName || '';
-      document.getElementById('profile-email').value = user.email || '';
-      document.getElementById('profile-phone').value = user.phone || '';
-      document.getElementById('profile-address').value = user.address || '';
-
-      // Update sidebar name
-      document.querySelector('.md\\:col-span-1 h3').textContent = `${user.lastName} ${user.firstName}`;
-      document.querySelector('.md\\:col-span-1 p').textContent = user.email;
-
-      renderBookings();
-    }
-
-    function updateProfile(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      if (!user) return;
-      
-      user.lastName = document.getElementById('profile-lastname').value.trim();
-      user.firstName = document.getElementById('profile-firstname').value.trim();
-      user.phone = document.getElementById('profile-phone').value.trim();
-      user.address = document.getElementById('profile-address').value.trim();
-      
-      setCurrentUser(user);
-      
-      // Update in users registry
-      const users = getUsers();
-      const idx = users.findIndex(u => u.email === user.email);
-      if (idx > -1) {
-        users[idx] = user;
-        localStorage.setItem('wil_users', JSON.stringify(users));
-      }
-      
-      alert('✅ Cập nhật thông tin cá nhân thành công!');
-      location.reload();
-    }
-
-    function changePassword() {
-      const curPass = document.getElementById('pwd-current').value;
-      const newPass = document.getElementById('pwd-new').value;
-      const confPass = document.getElementById('pwd-confirm').value;
-
-      const user = getCurrentUser();
-      if (!user) return;
-
-      if (curPass !== user.password) {
-        alert('✗ Mật khẩu hiện tại không chính xác!');
-        return;
-      }
-      if (newPass.length < 6) {
-        alert('✗ Mật khẩu mới phải có ít nhất 6 ký tự!');
-        return;
-      }
-      if (newPass !== confPass) {
-        alert('✗ Xác nhận mật khẩu mới không khớp!');
-        return;
-      }
-
-      user.password = newPass;
-      setCurrentUser(user);
-      
-      const users = getUsers();
-      const idx = users.findIndex(u => u.email === user.email);
-      if (idx > -1) {
-        users[idx] = user;
-        localStorage.setItem('wil_users', JSON.stringify(users));
-      }
-      
-      alert('✅ Đổi mật khẩu thành công!');
-      document.getElementById('pwd-current').value = '';
-      document.getElementById('pwd-new').value = '';
-      document.getElementById('pwd-confirm').value = '';
-    }
-
-    let currentBookingSubTab = 'tours';
-    function switchBookingSubTab(sub) {
-      currentBookingSubTab = sub;
-      document.querySelectorAll('.subtab-btn').forEach(btn => {
-        btn.className = "subtab-btn pb-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-750 dark:hover:text-white cursor-pointer";
-      });
-      
-      const activeBtn = document.getElementById(`subtab-${sub}-btn`);
-      if (activeBtn) {
-        activeBtn.className = "subtab-btn pb-3 text-sm font-semibold border-b-2 border-primary-600 text-primary-600 cursor-pointer";
-      }
-      
-      if (sub === 'tours') {
-        document.getElementById('tours-orders-list').classList.remove('hidden');
-        document.getElementById('flights-orders-list').classList.add('hidden');
-      } else {
-        document.getElementById('tours-orders-list').classList.add('hidden');
-        document.getElementById('flights-orders-list').classList.remove('hidden');
-      }
-      renderBookings();
-    }
-
-    const airlineLogos = {
-      'Vietnam Airlines': 'images/vietnam-airlines.png',
-      'VietJet Air': 'images/vietjet-air.png',
-      'Bamboo Airways': 'images/bamboo-airways.png',
-      'Pacific Airlines': 'images/pacific-airlines.png',
-      'Vietravel Airlines': 'images/vietravel.png',
-      'AirAsia': 'images/airasia.png',
-      'Thai Airways': 'images/thai-airways.png',
-      'Singapore Airlines': 'images/singapore-airlines.png',
-      'Scoot': 'images/scoot.png',
-      'Emirates': 'images/emirates.png',
-      'Qatar Airways': 'images/qatar-airways.png'
-    };
-
-    function renderBookings() {
-      const orders = getOrders();
-      const toursContainer = document.getElementById('tours-orders-list');
-      
-      if (orders.length === 0) {
-        toursContainer.innerHTML = `
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 text-center text-gray-500 dark:text-slate-400 border border-gray-150 dark:border-white/5 shadow-sm">
-            Chưa có đơn đặt tour nào.
-          </div>`;
-      } else {
-        toursContainer.innerHTML = orders.map(ord => {
-          const tour = tours.find(t => t.id === ord.tourId);
-          const tourName = tour ? tour.name : `Tour #${ord.tourId}`;
-          const image = tour ? tour.image : 'images/hero1.jpg';
-          const location = tour ? tour.location : 'Việt Nam';
-          return `
-            <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-slate-800/40 dark:to-slate-800/80 rounded-3xl border border-green-200 dark:border-emerald-900/60 p-6 shadow-md relative overflow-hidden flex flex-col md:flex-row gap-6 items-center">
-              <div class="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 bg-white dark:bg-slate-900 rounded-full border-r border-green-200 dark:border-emerald-900 hidden md:block"></div>
-              <div class="absolute right-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 bg-white dark:bg-slate-900 rounded-full border-l border-green-200 dark:border-emerald-900 hidden md:block"></div>
-              
-              <img src="${image}" class="w-full md:w-32 h-24 object-cover rounded-2xl shadow-sm shrink-0" alt="">
-              <div class="flex-grow w-full md:w-auto">
-                <div class="flex justify-between items-start mb-2">
-                  <div>
-                    <span class="text-[10px] uppercase font-bold tracking-wider text-primary-600 dark:text-primary-400 bg-green-100 dark:bg-green-900/30 px-2 py-0.5 rounded">${location}</span>
-                    <h4 class="font-bold text-gray-800 dark:text-slate-100 mt-1 hover:text-primary-600 transition cursor-pointer" onclick="window.location.href='tour-detail.html?id=${ord.tourId}'">${tourName}</h4>
-                  </div>
-                  <span class="text-xs font-black bg-primary-600 dark:bg-primary-700 text-white px-2 py-0.5 rounded">${ord.orderId}</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-gray-650 dark:text-slate-350 border-t border-dashed border-green-200 dark:border-emerald-900/60 pt-3 mt-3">
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Ngày khởi hành</p>
-                    <p class="font-semibold text-gray-800 dark:text-slate-200">${ord.date}</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Số người</p>
-                    <p class="font-semibold text-gray-800 dark:text-slate-200">${ord.quantity} người</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Tổng thanh toán</p>
-                    <p class="font-bold text-primary-600 dark:text-primary-400 text-sm">${formatPriceGlobal(ord.total)}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="w-full md:w-auto shrink-0 md:border-l md:border-dashed md:border-green-250 md:pl-6 flex flex-row md:flex-col gap-2 items-center justify-between">
-                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">✓ Đã xác nhận</span>
-                <button onclick="cancelTourBooking('${ord.orderId}')" class="text-xs text-red-500 hover:text-red-750 font-bold underline transition cursor-pointer">Hủy đặt tour</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const flightsContainer = document.getElementById('flights-orders-list');
-      const flightsBookings = JSON.parse(localStorage.getItem('userBookings') || '[]');
-      
-      if (flightsBookings.length === 0) {
-        flightsContainer.innerHTML = `
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 text-center text-gray-500 dark:text-slate-400 border border-gray-150 dark:border-white/5 shadow-sm">
-            Chưa có đơn đặt vé máy bay nào.
-          </div>`;
-      } else {
-        flightsContainer.innerHTML = flightsBookings.map(f => {
-          const logoPath = airlineLogos[f.airline] || '';
-          return `
-            <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-slate-800/40 dark:to-slate-800/80 rounded-3xl border border-green-200 dark:border-emerald-900/60 p-6 shadow-md relative overflow-hidden flex flex-col md:flex-row gap-6 items-center">
-              <div class="absolute left-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 bg-white dark:bg-slate-900 rounded-full border-r border-green-200 dark:border-emerald-900 hidden md:block"></div>
-              <div class="absolute right-[-10px] top-1/2 -translate-y-1/2 w-5 h-5 bg-white dark:bg-slate-900 rounded-full border-l border-green-200 dark:border-emerald-900 hidden md:block"></div>
-              
-              <div class="w-20 h-20 bg-white dark:bg-slate-900/60 rounded-2xl flex items-center justify-center p-2 shadow-xs shrink-0 border border-gray-150 dark:border-white/10">
-                ${logoPath 
-                  ? `<img src="${logoPath}" alt="${f.airline}" class="w-full h-full object-contain">`
-                  : `<div class="w-full h-full rounded-full bg-green-100 text-green-700 flex items-center justify-center font-bold text-lg">${f.airline.split(' ').map(w => w[0]).join('')}</div>`
-                }
-              </div>
-              
-              <div class="flex-grow w-full md:w-auto">
-                <div class="flex justify-between items-center mb-2">
-                  <div>
-                    <h4 class="font-bold text-gray-800 dark:text-slate-100 text-base sm:text-lg">${f.from} <i class="fa-solid fa-arrow-right text-xs mx-1"></i> ${f.to}</h4>
-                    <p class="text-[10px] text-gray-450 font-bold">${f.airline}</p>
-                  </div>
-                  <span class="text-xs font-black bg-primary-600 dark:bg-primary-700 text-white px-2 py-0.5 rounded">${f.bookingCode}</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-gray-650 dark:text-slate-350 border-t border-dashed border-green-200 dark:border-emerald-900/60 pt-3 mt-3">
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Khách hàng</p>
-                    <p class="font-semibold text-gray-850 dark:text-slate-200 truncate">${f.passengerName}</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Ghế & Hành lý</p>
-                    <p class="font-semibold text-gray-850 dark:text-slate-200">${f.seat} (${f.baggage})</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Giờ bay</p>
-                    <p class="font-semibold text-gray-850 dark:text-slate-200">${f.departure}</p>
-                  </div>
-                  <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Tổng tiền</p>
-                    <p class="font-bold text-primary-600 dark:text-primary-400 text-sm">${formatPriceGlobal(f.total)}</p>
-                  </div>
-                </div>
-              </div>
-              <div class="w-full md:w-auto shrink-0 md:border-l md:border-dashed md:border-green-250 md:pl-6 flex flex-row md:flex-col gap-2 items-center justify-between">
-                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">✓ Đã thanh toán</span>
-                <button onclick="cancelFlightBooking(${f.id})" class="text-xs text-red-500 hover:text-red-750 font-bold underline transition cursor-pointer">Hủy vé bay</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function cancelTourBooking(orderId) {
-      if (confirm('Bạn chắc chắn muốn hủy đặt tour này? (WILTravel hỗ trợ hoàn tiền 100% trước ngày đi 7 ngày)')) {
-        const orders = getOrders();
-        const updated = orders.filter(o => o.orderId !== orderId);
-        localStorage.setItem('wil_orders', JSON.stringify(updated));
-        if (typeof syncWithBackend === 'function') syncWithBackend();
-        renderBookings();
-        alert('✅ Đã hủy đặt tour thành công!');
-      }
-    }
-
-    function cancelFlightBooking(id) {
-      if (confirm('Bạn chắc chắn muốn hủy đặt chuyến bay này?')) {
-        const bookings = JSON.parse(localStorage.getItem('userBookings') || '[]');
-        const updated = bookings.filter(b => b.id !== id);
-        localStorage.setItem('userBookings', JSON.stringify(updated));
-        if (typeof syncWithBackend === 'function') syncWithBackend();
-        renderBookings();
-        alert('✅ Đã hủy vé máy bay thành công!');
-      }
-    }
-
-    function logout() {
-      if (confirm('Bạn chắc chắn muốn đăng xuất?')) {
-        logoutUser();
-      }
-    }
-
-    window.onload = () => {
-      initProfile();
-    };
-
-    window.addEventListener('currencyChange', () => {
-      renderBookings();
-    });
-  </script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (typeof AOS !== 'undefined') {
-        AOS.init({ duration: 800, once: true });
+      renderUser(local);
+      renderOrders(local);
+      const fresh = await window.wilAuth.fetchMe();
+      if (fresh) {
+        renderUser(fresh);
+        renderOrders(fresh);
       }
     });
   </script>
