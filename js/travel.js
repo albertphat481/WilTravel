@@ -24,7 +24,8 @@ const nav = (key,title) => `<a href="${key}.html" ${key===page?'aria-current="pa
 $('header').innerHTML=`<div class="wrap head">${logo}
   <nav id="menu">${nav('index','Trang chủ')}${nav('tours','Tour du lịch')}
   <details><summary>Dịch vụ ${icon('chevron-down')}</summary><div>${serviceLinks}</div></details>
-  ${nav('blog','Cẩm nang')}${nav('about','Giới thiệu')}${nav('contact','Liên hệ')}</nav>
+  ${nav('blog','Cẩm nang')}${nav('about','Giới thiệu')}${nav('contact','Liên hệ')}
+  <div class="mobile-account">${getCurrentUser()?nav('profile','Tài khoản'):nav('login','Đăng nhập')+nav('register','Đăng ký')}</div></nav>
   <div class="tools">${tool('wishlist','Tour yêu thích','heart','saved')}${tool('cart','Giỏ tour','bag-shopping','basket')}
   ${tool(getCurrentUser()?'profile':'login','Tài khoản','circle-user')}
   <a class="btn call" href="tel:0905025737">${icon('phone')} ${info.hotlines[0]}</a>
@@ -75,6 +76,39 @@ main.addEventListener('click',e=>{
   b.innerHTML=icon('heart',added?'solid':'regular');
   if(page==='wishlist') saved();
 });
+const tiers=['Standard','Superior','Deluxe','Luxury'];
+function planning(){
+  return `<section class="wrap section columns planning">
+    <div>
+      <h2>So sánh hành trình</h2>
+      <div class="choices">${['Miền Tây','Biển đảo','Quốc tế','Trong nước'].map(c=>`<button aria-pressed="false" type="button">${c}</button>`).join('')}</div>
+      <div id="comparison" aria-live="polite"></div>
+      <p>Giá tham khảo cho một khách. Liên hệ để xác nhận lịch và giá.</p>
+      <a class="link" id="see-category">Xem thêm tour ${arrow}</a>
+    </div>
+    <div>
+      <h2>Khách sạn theo phân khúc</h2>
+      ${tiers.map(tier=>`<a class="planning-link" href="hotels.html?tier=${tier}">${tier} ${arrow}</a>`).join('')}
+      <h2>Chuẩn bị trước chuyến đi</h2>
+      <a class="planning-link" href="blog.html">Cẩm nang điểm đến ${arrow}</a>
+      <a class="planning-link" href="visa.html">Visa và hộ chiếu ${arrow}</a>
+      <a class="planning-link" href="faq.html">Câu hỏi thường gặp ${arrow}</a>
+    </div>
+  </section>`;
+}
+function compareTours(){
+  const buttons=document.querySelectorAll('.choices button');
+  function show(active){
+    buttons.forEach(b=>b.setAttribute('aria-pressed',b===active));
+    const category=active.textContent;
+    const list=tours.filter(t=>t.category.includes(category)).sort((a,b)=>a.price-b.price);
+    $('#comparison').innerHTML=list.slice(0,5).map(t=>`<a class="planning-link" href="${url(t)}">
+      <span>${t.name}<small>${t.duration}</small></span><strong>${price(t.price)}</strong></a>`).join('');
+    $('#see-category').href='tours.html?sort=asc&category='+encodeURIComponent(category);
+  }
+  buttons.forEach(b=>b.onclick=()=>show(b));
+  show(buttons[0]);
+}
 function catalog(home){
   const slides=[['Vịnh Hạ Long','login-bg4',1014],['Phú Quốc','phuquoc',1012],['Nhật Bản','hero6',1004],['Cố đô Huế','hero3',1016]];
   main.innerHTML=`${home?`<section class="hero"><div class="wrap scene">
@@ -86,8 +120,9 @@ function catalog(home){
     <section class="wrap section"><div class="row"><h2>${home?'Hành trình nổi bật':'Danh sách tour'}</h2>${home?`<a class="link" href="tours.html">Xem tất cả ${arrow}</a>`:'<select id="sort" aria-label="Sắp xếp"><option value="">Đề xuất</option><option value="asc">Giá tăng dần</option><option value="desc">Giá giảm dần</option><option value="days">Ngắn ngày trước</option></select>'}</div>
     <div class="tabs">${['Tất cả','Trong nước','Quốc tế','Biển đảo','Miền Tây'].map(n=>`<button>${n}</button>`).join('')}</div>
     <div id="results" aria-live="polite"></div></section>
-    <section class="band"><div class="wrap"><h2>Dịch vụ du lịch</h2><div class="services">${serviceLinks}</div></div></section>`;
+    <section class="band"><div class="wrap"><h2>Dịch vụ du lịch</h2><div class="services">${serviceLinks}</div></div></section>${home?planning():""}`;
   if(home){
+    compareTours();
     let i=0;
     function show(delta){
       i=(i+delta+slides.length)%slides.length;
@@ -229,7 +264,7 @@ function submitRequest(form,t){
         a.href='contact.html?order='+encodeURIComponent(data.orderId)+'#lookup';
         a.textContent=' Tra cứu yêu cầu';a.className='link';out.append(a);
         const orders=getOrders();
-        orders.unshift({orderId:data.orderId,tourId:t.id,quantity:Number(quantity),date,status:data.booking.status});
+        orders.unshift({orderId:data.orderId,tourId:t.id,tourName:t.name,quantity:Number(quantity),date,status:data.booking.status});
         localStorage.setItem('wil_orders',JSON.stringify(orders));
       }
     }catch{
@@ -242,7 +277,7 @@ function contact(){
   const [title,,source]=service||['Liên hệ','','lien-he.html'];
   const field=(label,hint)=>`<label>${label}<input name="${label}" required placeholder="${hint}"></label>`;
   const topics={
-    hotels:field('Điểm đến','Đà Lạt')+'<label>Hạng phòng<select name="Phân khúc"><option>Standard</option><option>Superior</option><option>Deluxe</option><option>Luxury</option></select></label>'+dateField('Nhận phòng','Nhận phòng')+dateField('Trả phòng','Trả phòng')+countField,
+    hotels:field('Điểm đến','Đà Lạt')+`<label>Hạng phòng<select name="Phân khúc">${tiers.map(t=>`<option ${params.get("tier")===t?"selected":""}>${t}</option>`).join("")}</select></label>`+dateField('Nhận phòng','Nhận phòng')+dateField('Trả phòng','Trả phòng')+countField,
     flight:field('Điểm đi','TP.HCM')+field('Điểm đến','Hà Nội')+dateField('Ngày đi')+dateField('Ngày về (tùy chọn)','Ngày về',false)+countField,
     'car-rental':field('Nơi đón','Sân bay Tân Sơn Nhất')+field('Nơi đến','Vũng Tàu')+dateField('Ngày đi')+countField,
     visa:field('Quốc gia','Nhật Bản')+field('Mục đích','Du lịch')+countField

@@ -21,14 +21,13 @@ async function syncWithBackend() {
   const email = user.email;
   const cart = getCart();
   const wishlist = getWishlist();
-  const orders = getOrders();
-  const flightBookings = JSON.parse(localStorage.getItem('userBookings') || '[]');
 
   try {
     await fetch('/api/user/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, cart, orders, wishlist, flightBookings })
+      body: JSON.stringify({ email, cart, wishlist }),
+      keepalive: true
     });
   } catch (err) {
     console.warn('Backend sync failed:', err);

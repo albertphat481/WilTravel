@@ -164,3 +164,24 @@ output:not(:empty){padding:14px;background:var(--mint);margin-top:10px}
 @media(max-height:720px){
   .scene{height:310px}
 }
+.mobile-account{display:none}
+.planning-link,.choices,.mobile-account a{align-items:center;gap:12px}
+.planning-link{display:flex;justify-content:space-between;font-weight:600;padding:14px 0;border-bottom:1px solid var(--line)}
+.planning-link strong,.planning-link i{color:var(--green);white-space:nowrap}
+.planning small{display:block;font-weight:400}
+.planning small,.planning p{color:var(--gray);font-size:14px}
+.planning-link+h2{margin-top:36px}
+.choices{display:flex;flex-wrap:wrap;margin-bottom:10px}
+.choices button{background:transparent;padding:7px 0;border-bottom:2px solid transparent;font-size:14px}
+.choices [aria-pressed=true]{color:var(--green);font-weight:700;border-color:currentColor}
+@media(max-width:1200px){.call{display:none}}
+@media(max-width:990px){nav{font-size:14px;gap:14px}}
+@media(max-width:920px){
+  .mobile-account{display:flex;gap:20px;padding:12px 0;color:var(--green)}
+  nav.open{max-height:80vh;overflow:auto}
+}
+@media(max-width:640px){
+  .planning-link{font-size:14px}
+  .choices{gap:10px}.choices button{font-size:13px}
+  .services{font-size:14px;gap:14px 6px}
+}

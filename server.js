@@ -3,6 +3,7 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 // 1. Environment Configuration (.env loader for local dev)
 const envPath = path.join(__dirname, '.env');
@@ -28,10 +29,20 @@ if (fs.existsSync(envPath)) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.disable('x-powered-by');
+
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 // 2. Middlewares
 app.use(cors());
-app.use(bodyParser.json({ limit: '10mb' }));
-app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
+app.use(bodyParser.json({ limit: '3mb' }));
+app.use(bodyParser.urlencoded({ extended: true, limit: '3mb' }));
 
 // Request logger for API endpoints
 app.use('/api', (req, res, next) => {
@@ -43,8 +54,92 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+// Block direct access to sensitive files and directories
+const BLOCKED_PATHS = [
+  /^\/data(\/|$)/i,
+  /^\/node_modules(\/|$)/i,
+  /^\/api\/[^/]+\.js$/i,
+  /^\/server\.js$/i,
+  /^\/package(-lock)?\.json$/i,
+  /^\/vercel\.json$/i,
+  /^\/\./
+];
+app.use((req, res, next) => {
+  if (BLOCKED_PATHS.some(pattern => pattern.test(req.path))) {
+    return res.status(403).json({ success: false, message: 'Truy cập bị từ chối.' });
+  }
+  next();
+});
+
 // Serve static frontend files
 app.use(express.static(path.join(__dirname)));
+
+// Password hashing helpers (built-in crypto, no extra dependencies)
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  if (!stored || typeof stored !== 'string') return false;
+  if (!stored.includes(':')) {
+    return stored === String(password);
+  }
+  const [salt, keyHex] = stored.split(':');
+  const keyBuffer = Buffer.from(keyHex, 'hex');
+  const derivedBuffer = crypto.scryptSync(String(password), salt, 64);
+  if (keyBuffer.length !== derivedBuffer.length) return false;
+  return crypto.timingSafeEqual(keyBuffer, derivedBuffer);
+}
+
+function isValidEmail(email) {
+  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+// Signed session token helpers (HMAC-SHA256, zero extra dependencies)
+const AUTH_SECRET = process.env.AUTH_SECRET || 'wiltravel-editorial-secret-key-change-in-prod';
+
+function createAuthToken(user) {
+  const payload = Buffer.from(JSON.stringify({
+    email: user.email.toLowerCase(),
+    iat: Date.now(),
+    exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAuthToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expected = crypto.createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  if (sig.length !== expected.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data.email || (data.exp && Date.now() > data.exp)) return null;
+    return data;
+  } catch (err) {
+    return null;
+  }
+}
+
+function getRequestUser(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const tokenData = verifyAuthToken(authHeader.slice(7).trim());
+    if (tokenData && tokenData.email) return tokenData.email.toLowerCase();
+  }
+  const fallbackEmail = (req.body && req.body.email) || (req.query && req.query.email);
+  return fallbackEmail ? String(fallbackEmail).trim().toLowerCase() : null;
+}
+
+function sanitizeUser(user) {
+  if (!user) return null;
+  const { password, ...safe } = user;
+  return safe;
+}
 
 // 3. Resilient Database Layer (Local File System + Serverless Memory Cache)
 const DATA_DIR = process.env.WIL_TEST_DATA_DIR || path.join(__dirname, 'data');
@@ -58,16 +153,19 @@ function readDb(fileName, defaultData = []) {
   if (memoryStore[fileName]) {
     return memoryStore[fileName];
   }
+  const tmpPath = path.join('/tmp', fileName);
   const filePath = path.join(DATA_DIR, fileName);
-  try {
-    if (fs.existsSync(filePath)) {
-      const content = fs.readFileSync(filePath, 'utf8');
-      const parsed = JSON.parse(content);
-      memoryStore[fileName] = parsed;
-      return parsed;
+  for (const candidate of [tmpPath, filePath]) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const content = fs.readFileSync(candidate, 'utf8');
+        const parsed = JSON.parse(content);
+        memoryStore[fileName] = parsed;
+        return parsed;
+      }
+    } catch (err) {
+      console.warn(`[DB] Error reading ${candidate}:`, err.message);
     }
-  } catch (err) {
-    console.warn(`[DB] Error reading ${fileName}:`, err.message);
   }
   memoryStore[fileName] = defaultData;
   return defaultData;
@@ -715,26 +813,34 @@ app.post('/api/newsletter', (req, res) => {
 });
 
 // --- 5.10 AUTHENTICATION & USER PROFILE API ---
-app.post('/api/register', (req, res) => {
-  const { firstName, lastName, email, phone, password } = req.body;
+function handleRegister(req, res) {
+  const { firstName, lastName, email, phone, password } = req.body || {};
 
   if (!firstName || !lastName || !email || !phone || !password) {
     return res.status(400).json({ success: false, message: 'Vui lòng cung cấp đầy đủ thông tin!' });
   }
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ success: false, message: 'Định dạng email không hợp lệ!' });
+  }
+  if (String(password).length < 6) {
+    return res.status(400).json({ success: false, message: 'Mật khẩu phải có ít nhất 6 ký tự!' });
+  }
 
   const users = readDb('users.json', []);
-  const existingUser = users.find(u => u.email.toLowerCase() === email.toLowerCase());
-  
-  if (existingUser) {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (users.find(u => u.email.toLowerCase() === normalizedEmail)) {
     return res.status(400).json({ success: false, message: 'Email này đã được đăng ký!' });
   }
 
   const newUser = {
-    firstName,
-    lastName,
-    email: email.toLowerCase(),
-    phone,
-    password,
+    firstName: String(firstName).trim(),
+    lastName: String(lastName).trim(),
+    email: normalizedEmail,
+    phone: String(phone).trim(),
+    address: '',
+    bio: '',
+    avatar: '',
+    password: hashPassword(password),
     cart: [],
     orders: [],
     wishlist: [],
@@ -745,40 +851,192 @@ app.post('/api/register', (req, res) => {
   users.push(newUser);
   writeDb('users.json', users);
 
-  const { password: _, ...safeUser } = newUser;
-  res.json({ success: true, user: safeUser, message: 'Đăng ký tài khoản thành công!' });
-});
+  const token = createAuthToken(newUser);
+  res.status(201).json({
+    success: true,
+    token,
+    user: sanitizeUser(newUser),
+    message: 'Đăng ký tài khoản thành công!'
+  });
+}
 
-app.post('/api/login', (req, res) => {
-  const { email, password } = req.body;
+function handleLogin(req, res) {
+  const { email, password } = req.body || {};
 
   if (!email || !password) {
     return res.status(400).json({ success: false, message: 'Vui lòng điền email và mật khẩu!' });
   }
 
   const users = readDb('users.json', []);
-  const user = users.find(
-    u => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-  );
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const userIdx = users.findIndex(u => u.email.toLowerCase() === normalizedEmail);
+  const user = userIdx !== -1 ? users[userIdx] : null;
 
-  // Demo user fallback
-  if (!user && email === 'nguyen@email.com' && password === '123456') {
+  if (user && verifyPassword(password, user.password)) {
+    if (typeof user.password === 'string' && !user.password.includes(':')) {
+      users[userIdx].password = hashPassword(password);
+      writeDb('users.json', users);
+    }
+    const token = createAuthToken(user);
+    return res.json({ success: true, token, user: sanitizeUser(user) });
+  }
+
+  // Demo user fallback (without exposing password)
+  if (!user && normalizedEmail === 'nguyen@email.com' && password === '123456') {
     const demoUser = {
       firstName: 'Văn A',
       lastName: 'Nguyễn',
       email: 'nguyen@email.com',
       phone: '0901234567',
-      password: '123456'
+      address: 'TP. Hồ Chí Minh',
+      bio: 'Tài khoản dùng thử WILTravel',
+      avatar: '',
+      cart: [],
+      orders: [],
+      wishlist: [],
+      flightBookings: [],
+      createdAt: new Date().toISOString()
     };
-    return res.json({ success: true, user: demoUser });
-  }
-
-  if (user) {
-    const { password: _, ...userWithoutPassword } = user;
-    return res.json({ success: true, user: userWithoutPassword });
+    const token = createAuthToken(demoUser);
+    return res.json({ success: true, token, user: demoUser });
   }
 
   return res.status(401).json({ success: false, message: 'Email hoặc mật khẩu không chính xác!' });
+}
+
+app.post('/api/register', handleRegister);
+app.post('/api/auth/register', handleRegister);
+app.post('/api/login', handleLogin);
+app.post('/api/auth/login', handleLogin);
+
+// Get current authenticated user profile
+app.get('/api/auth/me', (req, res) => {
+  const email = getRequestUser(req);
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Chưa đăng nhập.' });
+  }
+  const users = readDb('users.json', []);
+  const user = users.find(u => u.email.toLowerCase() === email);
+  if (!user) {
+    if (email === 'nguyen@email.com') {
+      return res.json({
+        success: true,
+        user: { firstName: 'Văn A', lastName: 'Nguyễn', email: 'nguyen@email.com', phone: '0901234567', address: 'TP. Hồ Chí Minh', bio: '', avatar: '' }
+      });
+    }
+    return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản.' });
+  }
+  return res.json({ success: true, user: sanitizeUser(user) });
+});
+
+// Update user profile (name, phone, address, bio, optional avatar)
+app.put('/api/user/profile', (req, res) => {
+  const email = getRequestUser(req);
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập để cập nhật hồ sơ.' });
+  }
+
+  const { firstName, lastName, phone, address, bio, avatar } = req.body || {};
+  const users = readDb('users.json', []);
+  const idx = users.findIndex(u => u.email.toLowerCase() === email);
+
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản.' });
+  }
+
+  if (firstName !== undefined) users[idx].firstName = String(firstName).trim();
+  if (lastName !== undefined) users[idx].lastName = String(lastName).trim();
+  if (phone !== undefined) users[idx].phone = String(phone).trim();
+  if (address !== undefined) users[idx].address = String(address).trim();
+  if (bio !== undefined) users[idx].bio = String(bio).trim().slice(0, 300);
+
+  if (avatar !== undefined) {
+    if (avatar === '' || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(avatar) || /^https?:\/\//i.test(avatar)) {
+      if (typeof avatar === 'string' && avatar.length > 2_000_000) {
+        return res.status(413).json({ success: false, message: 'Ảnh đại diện quá lớn (tối đa ~1.5MB).' });
+      }
+      users[idx].avatar = avatar;
+    } else {
+      return res.status(400).json({ success: false, message: 'Định dạng ảnh đại diện không hợp lệ.' });
+    }
+  }
+
+  users[idx].updatedAt = new Date().toISOString();
+  writeDb('users.json', users);
+
+  return res.json({
+    success: true,
+    user: sanitizeUser(users[idx]),
+    message: 'Cập nhật hồ sơ thành công!'
+  });
+});
+
+// Dedicated avatar upload endpoint
+app.post('/api/user/avatar', (req, res) => {
+  const email = getRequestUser(req);
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập để đổi ảnh đại diện.' });
+  }
+
+  const { avatar } = req.body || {};
+  if (typeof avatar !== 'string') {
+    return res.status(400).json({ success: false, message: 'Thiếu dữ liệu ảnh.' });
+  }
+  if (avatar !== '' && !/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(avatar) && !/^https?:\/\//i.test(avatar)) {
+    return res.status(400).json({ success: false, message: 'Chỉ hỗ trợ ảnh PNG, JPG, WEBP, GIF hoặc URL https.' });
+  }
+  if (avatar.length > 2_000_000) {
+    return res.status(413).json({ success: false, message: 'Ảnh đại diện quá lớn (tối đa ~1.5MB).' });
+  }
+
+  const users = readDb('users.json', []);
+  const idx = users.findIndex(u => u.email.toLowerCase() === email);
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản.' });
+  }
+
+  users[idx].avatar = avatar;
+  users[idx].updatedAt = new Date().toISOString();
+  writeDb('users.json', users);
+
+  return res.json({
+    success: true,
+    avatar: users[idx].avatar,
+    user: sanitizeUser(users[idx]),
+    message: 'Đã cập nhật ảnh đại diện!'
+  });
+});
+
+// Change password
+app.post('/api/user/change-password', (req, res) => {
+  const email = getRequestUser(req);
+  if (!email) {
+    return res.status(401).json({ success: false, message: 'Vui lòng đăng nhập.' });
+  }
+
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ success: false, message: 'Vui lòng nhập đầy đủ mật khẩu.' });
+  }
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({ success: false, message: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+  }
+
+  const users = readDb('users.json', []);
+  const idx = users.findIndex(u => u.email.toLowerCase() === email);
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Không tìm thấy tài khoản.' });
+  }
+
+  if (!verifyPassword(currentPassword, users[idx].password)) {
+    return res.status(400).json({ success: false, message: 'Mật khẩu hiện tại không đúng.' });
+  }
+
+  users[idx].password = hashPassword(newPassword);
+  users[idx].updatedAt = new Date().toISOString();
+  writeDb('users.json', users);
+
+  return res.json({ success: true, message: 'Đổi mật khẩu thành công!' });
 });
 
 app.post('/api/google-login', async (req, res) => {
@@ -866,7 +1124,7 @@ app.get('/api/user/data', (req, res) => {
 });
 
 app.post('/api/user/sync', (req, res) => {
-  const { email, cart, orders, wishlist, flightBookings } = req.body;
+  const { email, cart, wishlist, flightBookings } = req.body;
   if (!email) {
     return res.status(400).json({ success: false, message: 'Thiếu email người dùng.' });
   }
@@ -878,7 +1136,7 @@ app.post('/api/user/sync', (req, res) => {
   }
 
   if (cart !== undefined) users[idx].cart = cart;
-  if (orders !== undefined) users[idx].orders = orders;
+  // Booking history is maintained by the bookings API.
   if (wishlist !== undefined) users[idx].wishlist = wishlist;
   if (flightBookings !== undefined) users[idx].flightBookings = flightBookings;
 
@@ -907,17 +1165,20 @@ app.post('/api/chat', async (req, res) => {
       );
 
       if (booking) {
+        const totalText = typeof booking.totalPayment === 'number'
+          ? `${booking.totalPayment.toLocaleString('vi-VN')}đ`
+          : 'Liên hệ xác nhận';
         return res.json({
           success: true,
-          reply: `🔍 **Kết quả tra cứu đơn hàng ${booking.orderId}:**\n- **Dịch vụ:** ${booking.tourName || booking.carName || booking.hotelName || 'Dịch vụ WILTravel'}\n- **Khách hàng:** ${booking.customer ? `${booking.customer.lastName} ${booking.customer.firstName}` : 'Quý khách'}\n- **Ngày khởi hành:** ${booking.date || booking.pickupDate || booking.checkIn}\n- **Trạng thái:** ✅ **${booking.status || 'Đã xác nhận'}**\n- **Thanh toán:** ${booking.paymentStatus || 'Chờ thanh toán'}\n- **Tổng thanh toán:** ${booking.totalPayment.toLocaleString('vi-VN')}đ\n\nNếu quý khách cần hỗ trợ thêm, hãy gọi ngay Hotline: **0905 025 737**!`
+          reply: `🔍 **Kết quả tra cứu đơn hàng ${booking.orderId}:**\n- **Dịch vụ:** ${booking.tourName || booking.carName || booking.hotelName || 'Dịch vụ WILTravel'}\n- **Khách hàng:** ${booking.customer ? `${booking.customer.lastName} ${booking.customer.firstName}` : 'Quý khách'}\n- **Ngày khởi hành:** ${booking.date || booking.pickupDate || booking.checkIn || 'Đang cập nhật'}\n- **Trạng thái:** ✅ **${booking.status || 'Đã xác nhận'}**\n- **Thanh toán:** ${booking.paymentStatus || 'Chờ thanh toán'}\n- **Tổng thanh toán:** ${totalText}\n\nNếu quý khách cần hỗ trợ thêm, hãy gọi ngay Hotline: **0905 025 737**!`
         });
       }
     }
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || 'YOUR_GEMINI_API_KEY_HERE';
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   
-  if (apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
+  if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
     return res.json({ 
       success: false, 
       message: 'Chưa cấu hình khóa API Gemini trên máy chủ.' 
@@ -996,6 +1257,20 @@ Không suy đoán giá hiện tại, lịch khởi hành, ưu đãi, giấy phé
   } catch (error) {
     res.json({ success: false, message: 'Lỗi xử lý hệ thống.' });
   }
+});
+
+// Handle unknown API routes with JSON 404
+app.all('/api/*', (req, res) => {
+  res.status(404).json({ success: false, message: 'API endpoint không tồn tại.' });
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, message: 'Dữ liệu JSON không hợp lệ.' });
+  }
+  console.error('[Server Error]', err);
+  res.status(500).json({ success: false, message: 'Lỗi xử lý máy chủ.' });
 });
 
 // 6. Fallback handler for Single Page routing
