@@ -47,7 +47,7 @@ app.use('/api', (req, res, next) => {
 app.use(express.static(path.join(__dirname)));
 
 // 3. Resilient Database Layer (Local File System + Serverless Memory Cache)
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.WIL_TEST_DATA_DIR || path.join(__dirname, 'data');
 if (!fs.existsSync(DATA_DIR)) {
   try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
 }
@@ -93,21 +93,7 @@ function writeDb(fileName, data) {
 }
 
 // 4. WILTravel Official Company Profile
-const WIL_COMPANY_INFO = {
-  name: "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ DU LỊCH WILTRAVEL",
-  shortName: "WIL-Travel",
-  brand: "WILTravel - Chỉ cần & đi chuyến nghỉ ngơi",
-  taxCode: "0311373910",
-  address: "72/10/6 Văn Chung, Phường 13, Quận Tân Bình, TP. Hồ Chí Minh",
-  hotlines: ["0905 025 737", "0902 353 648"],
-  hotlineFormatted: "0905 025 737 - 0902 353 648",
-  email: "info@wil-travel.com",
-  bookingEmail: "booking@wil-travel.com",
-  website: "https://wil-travel.com",
-  workingHours: "Thứ 2 - Thứ 7: 08:00 - 18:00 (Hotline hỗ trợ 24/7)",
-  license: "Giấy phép Lữ Hành Quốc Tế & Nội Địa số: 79-888/2018/TCDL-GP LHQT",
-  insurancePartner: "Bảo hiểm Du lịch Bảo Minh (Bồi thường đến 1.000.000.000đ)"
-};
+const { WIL_COMPANY_INFO, matchesTour } = require('./js/company');
 
 // =========================================================================
 // 5. RESTFUL API ENDPOINTS
@@ -136,7 +122,7 @@ app.get('/api/info', (req, res) => {
 // GET /api/tours - List tours with search, filter, sort, pagination
 app.get('/api/tours', (req, res) => {
   try {
-    let toursList = readDb('tours.json', []);
+    let toursList = [...readDb('tours.json', [])];
     const {
       search,
       category,
@@ -150,15 +136,7 @@ app.get('/api/tours', (req, res) => {
     } = req.query;
 
     // Filter by keyword search
-    if (search) {
-      const q = search.trim().toLowerCase();
-      toursList = toursList.filter(t => 
-        (t.name && t.name.toLowerCase().includes(q)) ||
-        (t.location && t.location.toLowerCase().includes(q)) ||
-        (t.code && t.code.toLowerCase().includes(q)) ||
-        (t.highlights && t.highlights.some(h => h.toLowerCase().includes(q)))
-      );
-    }
+    if (search) toursList = toursList.filter(t => matchesTour(t, search));
 
     // Filter by category
     if (category && category !== 'all') {
@@ -225,7 +203,7 @@ app.get('/api/tours', (req, res) => {
 // GET /api/tours/featured - Top popular & sale tours
 app.get('/api/tours/featured', (req, res) => {
   const toursList = readDb('tours.json', []);
-  const featured = toursList.filter(t => t.badge || (t.originalPrice && t.originalPrice > t.price)).slice(0, 8);
+  const featured = toursList.slice(0, 6);
   res.json({ success: true, count: featured.length, data: featured });
 });
 
@@ -260,7 +238,7 @@ app.get('/api/tours/:id/reviews', (req, res) => {
 
 // --- 5.3 HOTELS & RESORTS API ---
 app.get('/api/hotels', (req, res) => {
-  let hotelsList = readDb('hotels.json', []);
+  let hotelsList = readDb('hotels.json', []).filter(item => item.verified === true);
   const { city, category, stars, minPrice, maxPrice } = req.query;
 
   if (city && city !== 'all') {
@@ -286,7 +264,7 @@ app.get('/api/hotels', (req, res) => {
 });
 
 app.get('/api/hotels/:id', (req, res) => {
-  const hotelsList = readDb('hotels.json', []);
+  const hotelsList = readDb('hotels.json', []).filter(item => item.verified === true);
   const hotel = hotelsList.find(h => String(h.id) === req.params.id);
   if (!hotel) {
     return res.status(404).json({ success: false, message: 'Không tìm thấy khách sạn.' });
@@ -301,7 +279,7 @@ app.post('/api/hotels/booking', (req, res) => {
     return res.status(400).json({ success: false, message: 'Vui lòng cung cấp đầy đủ thông tin đặt phòng!' });
   }
 
-  const hotelsList = readDb('hotels.json', []);
+  const hotelsList = readDb('hotels.json', []).filter(item => item.verified === true);
   const hotel = hotelsList.find(h => String(h.id) === String(hotelId));
   if (!hotel) {
     return res.status(404).json({ success: false, message: 'Khách sạn không tồn tại.' });
@@ -322,7 +300,7 @@ app.post('/api/hotels/booking', (req, res) => {
     guests,
     pricePerNight: hotel.price,
     totalPayment: hotel.price, // Can be multiplied by nights
-    status: 'Đã xác nhận',
+    status: 'Chờ xác nhận',
     paymentStatus: 'Chờ thanh toán tại khách sạn',
     customer,
     notes: notes || '',
@@ -336,13 +314,13 @@ app.post('/api/hotels/booking', (req, res) => {
     success: true,
     orderId,
     booking: newBooking,
-    message: 'Đặt phòng thành công! Bộ phận đặt phòng của WILTravel sẽ liên hệ hỗ trợ bạn qua điện thoại.'
+    message: 'Đã nhận yêu cầu kiểm tra phòng.'
   });
 });
 
 // --- 5.4 CAR RENTAL API ---
 app.get('/api/cars', (req, res) => {
-  const cars = readDb('cars.json', []);
+  const cars = readDb('cars.json', []).filter(item => item.verified === true);
   res.json({ success: true, count: cars.length, data: cars });
 });
 
@@ -364,7 +342,7 @@ app.post('/api/cars/booking', (req, res) => {
     return res.status(400).json({ success: false, message: 'Vui lòng cung cấp đầy đủ ngày đi và số điện thoại!' });
   }
 
-  const cars = readDb('cars.json', []);
+  const cars = readDb('cars.json', []).filter(item => item.verified === true);
   const car = cars.find(c => String(c.id) === String(carId));
   const carName = car ? car.name : 'Xe du lịch';
   const price = car ? car.pricePerDay : 1500000;
@@ -396,18 +374,18 @@ app.post('/api/cars/booking', (req, res) => {
     success: true,
     orderId,
     booking: newBooking,
-    message: 'Yêu cầu thuê xe đã được ghi nhận! Tài xế và nhân viên điều hành sẽ gọi xác nhận trong 15 phút.'
+    message: 'Đã nhận yêu cầu thuê xe.'
   });
 });
 
 // --- 5.5 VISA SERVICES API ---
 app.get('/api/visas', (req, res) => {
-  const visas = readDb('visas.json', []);
+  const visas = readDb('visas.json', []).filter(item => item.verified === true);
   res.json({ success: true, count: visas.length, data: visas });
 });
 
 app.get('/api/visas/:country', (req, res) => {
-  const visas = readDb('visas.json', []);
+  const visas = readDb('visas.json', []).filter(item => item.verified === true);
   const c = req.params.country.toLowerCase();
   const visa = visas.find(v => v.country.toLowerCase().includes(c) || (v.id && String(v.id) === c));
   if (!visa) {
@@ -468,21 +446,28 @@ app.post('/api/bookings', (req, res) => {
     return res.status(400).json({ success: false, message: 'Vui lòng cung cấp thông tin liên hệ và số điện thoại!' });
   }
 
-  const orderId = 'WIL-BK-' + Math.floor(100000 + Math.random() * 900000);
+  const tour = serviceType === 'tour' && readDb('tours.json', []).find(t => t.id === Number(tourId));
+  if (serviceType === 'tour' && (!tour || !Number.isInteger(Number(quantity)) || quantity < 1 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0,10) !== date ||
+      date < new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10))) {
+    return res.status(400).json({success:false, message:'Kiểm tra tour, ngày đi và số khách.'});
+  }
+  const orderId = 'WIL-BK-' + require('crypto').randomBytes(6).toString('hex').toUpperCase();
   const bookings = readDb('bookings.json', []);
 
   const newBooking = {
     orderId,
     serviceType,
     tourId: tourId || null,
-    tourName: tourName || 'Tour Du Lịch WILTravel',
-    tourCode: tourCode || 'WLE-TOUR',
+    tourName: tour ? tour.name : tourName || 'WILTravel',
+    tourCode: tour ? tour.code : tourCode || '',
     date: date || new Date().toISOString().split('T')[0],
     quantity: parseInt(quantity) || 1,
-    totalPayment: parseFloat(totalPayment) || 0,
-    status: 'Đã xác nhận',
-    paymentMethod,
-    paymentStatus: 'Chờ thanh toán',
+    totalPayment: tour ? 0 : parseFloat(totalPayment) || 0,
+    status: 'Chờ xác nhận',
+    paymentMethod: tour ? null : paymentMethod,
+    paymentStatus: 'Chưa báo giá',
     customer: {
       firstName: customer.firstName || '',
       lastName: customer.lastName || customer.name || 'Khách hàng',
@@ -512,7 +497,7 @@ app.post('/api/bookings', (req, res) => {
     success: true,
     orderId,
     booking: newBooking,
-    message: 'Đặt tour thành công! Quý khách có thể dùng Mã Đơn Hàng này để tra cứu trạng thái bất kỳ lúc nào.'
+    message: 'Đã nhận yêu cầu. Vui lòng chờ WILTravel xác nhận giá và lịch.'
   });
 });
 
@@ -573,7 +558,7 @@ app.put('/api/bookings/:code/cancel', (req, res) => {
 
 // --- 5.7 COUPONS & PROMOTIONS API ---
 app.get('/api/coupons', (req, res) => {
-  const coupons = readDb('coupons.json', []);
+  const coupons = readDb('coupons.json', []).filter(c => c.verified === true);
   res.json({ success: true, count: coupons.length, data: coupons });
 });
 
@@ -583,7 +568,7 @@ app.post('/api/coupons/validate', (req, res) => {
     return res.status(400).json({ success: false, message: 'Vui lòng nhập mã giảm giá!' });
   }
 
-  const coupons = readDb('coupons.json', []);
+  const coupons = readDb('coupons.json', []).filter(c => c.verified === true);
   const coupon = coupons.find(c => c.code.toUpperCase() === code.trim().toUpperCase());
 
   if (!coupon) {
@@ -710,14 +695,13 @@ app.post('/api/newsletter', (req, res) => {
   if (existing) {
     return res.json({
       success: true,
-      message: 'Email này đã đăng ký nhận tin từ trước! Bạn có thể dùng mã "WILWELCOME" để nhận ưu đãi.'
+      message: 'Email đã đăng ký nhận tin.'
     });
   }
 
   const newSub = {
     id: newsletters.length + 1,
     email: email.trim().toLowerCase(),
-    discountCode: 'WILWELCOME',
     createdAt: new Date().toISOString()
   };
 
@@ -726,8 +710,7 @@ app.post('/api/newsletter', (req, res) => {
 
   res.json({
     success: true,
-    discountCode: 'WILWELCOME',
-    message: 'Đăng ký thành công! WILTravel tặng bạn mã giảm giá "WILWELCOME" giảm ngay 200k - 500k cho chuyến đi đầu tiên.'
+    message: 'Email đã đăng ký nhận tin.'
   });
 });
 
@@ -914,7 +897,7 @@ app.post('/api/chat', async (req, res) => {
 
   // Smart Backend order lookup interception
   if (lowerMsg.includes('đơn hàng') || lowerMsg.includes('tra cứu') || lowerMsg.includes('wil-bk-')) {
-    const match = message.match(/WIL-BK-\d+/i) || message.match(/\b\d{9,11}\b/);
+    const match = message.match(/WIL-BK-[0-9a-f]+/i) || message.match(/\b\d{9,11}\b/);
     if (match) {
       const code = match[0].toUpperCase();
       const bookings = readDb('bookings.json', []);
@@ -943,26 +926,10 @@ app.post('/api/chat', async (req, res) => {
 
   try {
     const https = require('https');
-    const systemPrompt = `Bạn là Tina, trợ lý tư vấn du lịch AI thông minh, tận tâm và chuyên nghiệp của CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ DU LỊCH WILTRAVEL (WIL-TRAVEL).
-
-THÔNG TIN PHÁP LÝ & LIÊN HỆ:
-- Tên công ty: CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ DU LỊCH WILTRAVEL
-- Mã số thuế (MST): 0311373910
-- Trụ sở: 72/10/6 Văn Chung, Phường 13, Quận Tân Bình, TP. Hồ Chí Minh
-- Hotline 24/7: 0905 025 737 - 0902 353 648
-- Email: info@wil-travel.com | Website: https://wil-travel.com
-- Bảo hiểm: Bảo hiểm Du lịch Bảo Minh (bồi thường đến 1.000.000.000đ/vụ)
-
-DỊCH VỤ TOÀN DIỆN CỦA WILTRAVEL:
-1. Tour Du Lịch Trọn Gói: Cả Nội địa & Quốc tế (Phú Quốc, Hà Giang, Đà Lạt, Đà Nẵng, Miền Tây, Thái Lan, Nhật Bản, Hàn Quốc, Malaysia, Đài Loan, Bali, Campuchia...)
-2. Khách Sạn & Resort: 4 phân khúc (Standard, Superior, Deluxe, Luxury)
-3. Thuê Xe Du Lịch: 4 chỗ, 7 chỗ, 16 chỗ Limousine VIP, 29 chỗ, 45 chỗ
-4. Vé Máy Bay: Đại lý cấp 1 các hãng hàng không
-5. Dịch Vụ Visa & Hộ Chiếu: Bao đậu cao cho Nhật, Hàn, Đài Loan, Schengen, Mỹ, Úc, Trung Quốc
-
-HƯỚNG DẪN:
-- Luôn thân thiện, niềm nở, xưng hô "Tina" và "bạn" hoặc "quý khách".
-- Trả lời ngắn gọn, chuẩn xác giá và ưu đãi, cung cấp Hotline khi khách cần đặt gấp.`;
+    const systemPrompt = `Bạn là Tina, trợ lý WILTravel. Thông tin liên hệ duy nhất: ${JSON.stringify(WIL_COMPANY_INFO)}.
+Dịch vụ gồm tour trong nước và quốc tế, khách sạn, thuê xe, vé máy bay, visa và hộ chiếu.
+Chương trình tham khảo: ${readDb('tours.json', []).map(t => [t.code, t.name, t.duration].join(' ')).join('\n')}.
+Không suy đoán giá hiện tại, lịch khởi hành, ưu đãi, giấy phép, giờ làm việc, bảo hiểm, tỷ lệ đậu visa hoặc tài khoản thanh toán. Hướng dẫn khách xác nhận trực tiếp. Không xác nhận đặt chỗ.`;
 
     const contents = [];
     contents.push({

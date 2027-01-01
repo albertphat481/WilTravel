@@ -162,7 +162,9 @@
     </div>
   </section>
 
-  <script src="js/app.js?v=2.2.0"></script>
+  <script src="js/company.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js?v=3"></script>
   <script>
     function switchTab(tab) {
       document.querySelectorAll('[id$="-tab"]').forEach(el => el.classList.add('hidden'));
@@ -330,14 +332,14 @@
                     <p class="font-semibold text-gray-800 dark:text-slate-200">${ord.quantity} người</p>
                   </div>
                   <div>
-                    <p class="text-[9px] uppercase text-gray-400 font-bold">Tổng thanh toán</p>
-                    <p class="font-bold text-primary-600 dark:text-primary-400 text-sm">${formatPriceGlobal(ord.total)}</p>
+                    <p class="text-[9px] uppercase text-gray-400 font-bold">Chi phí</p>
+                    <p class="font-bold text-primary-600 dark:text-primary-400 text-sm">${ord.total || ord.totalPayment ? formatPriceGlobal(ord.total || ord.totalPayment) : 'Chưa báo giá'}</p>
                   </div>
                 </div>
               </div>
               <div class="w-full md:w-auto shrink-0 md:border-l md:border-dashed md:border-green-250 md:pl-6 flex flex-row md:flex-col gap-2 items-center justify-between">
-                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">✓ Đã xác nhận</span>
-                <button onclick="cancelTourBooking('${ord.orderId}')" class="text-xs text-red-500 hover:text-red-750 font-bold underline transition cursor-pointer">Hủy đặt tour</button>
+                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">${ord.status || 'Cần xác nhận'}</span>
+                <a class="underline" href="contact.html?order=${encodeURIComponent(ord.orderId)}#lookup">Tra cứu yêu cầu</a>
               </div>
             </div>
           `;
@@ -395,34 +397,12 @@
                 </div>
               </div>
               <div class="w-full md:w-auto shrink-0 md:border-l md:border-dashed md:border-green-250 md:pl-6 flex flex-row md:flex-col gap-2 items-center justify-between">
-                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">✓ Đã thanh toán</span>
-                <button onclick="cancelFlightBooking(${f.id})" class="text-xs text-red-500 hover:text-red-750 font-bold underline transition cursor-pointer">Hủy vé bay</button>
+                <span class="px-2.5 py-1 rounded bg-green-150 text-green-750 dark:bg-green-900/30 dark:text-green-300 font-bold text-xs">Liên hệ kiểm tra vé</span>
+                <a class="underline" href="flight.html">Liên hệ vé máy bay</a>
               </div>
             </div>
           `;
         }).join('');
-      }
-    }
-
-    function cancelTourBooking(orderId) {
-      if (confirm('Bạn chắc chắn muốn hủy đặt tour này? (WILTravel hỗ trợ hoàn tiền 100% trước ngày đi 7 ngày)')) {
-        const orders = getOrders();
-        const updated = orders.filter(o => o.orderId !== orderId);
-        localStorage.setItem('wil_orders', JSON.stringify(updated));
-        if (typeof syncWithBackend === 'function') syncWithBackend();
-        renderBookings();
-        alert('✅ Đã hủy đặt tour thành công!');
-      }
-    }
-
-    function cancelFlightBooking(id) {
-      if (confirm('Bạn chắc chắn muốn hủy đặt chuyến bay này?')) {
-        const bookings = JSON.parse(localStorage.getItem('userBookings') || '[]');
-        const updated = bookings.filter(b => b.id !== id);
-        localStorage.setItem('userBookings', JSON.stringify(updated));
-        if (typeof syncWithBackend === 'function') syncWithBackend();
-        renderBookings();
-        alert('✅ Đã hủy vé máy bay thành công!');
       }
     }
 

@@ -1,211 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WILTravel - Giỏ Hàng</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            primary: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#08854e',
-              600: '#06693D', // Match original forest green logo color
-              700: '#044d2d',
-              800: '#033b22',
-              900: '#012113',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giỏ tour | WILTravel</title>
+  <meta name="description" content="Giỏ tour cùng WILTravel. Xem hành trình tham khảo, liên hệ 0905 025 737 hoặc 0902 353 648 để xác nhận lịch và báo giá.">
+  <link rel="icon" href="images/favicon.png">
+  <link rel="stylesheet" href="travel.css">
+  <link rel="stylesheet" href="images/icons/css/all.min.css">
+  <script defer src="js/company.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/travel.js"></script>
 </head>
-<body class="font-jakarta bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
-
-  <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-md fixed w-full z-50 border-b border-gray-100 dark:border-white/10 transition-colors duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-      <a href="index.html" class="flex items-center gap-3">
-        <img src="images/logo-transparent.png" alt="WILTravel" class="h-9 sm:h-11 w-auto dark:hidden">
-        <img src="images/logo-footer.png" alt="WILTravel" class="h-9 sm:h-11 w-auto hidden dark:block">
-      </a>
-      <a href="tours.html" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400">Quay Lại Mua Hàng</a>
-      <div class="flex gap-3">
-        <a href="profile.html" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400"><i class="fa-solid fa-user text-lg"></i></a>
-      </div>
+<body data-page="cart">
+  <a class="skip" href="#main">Đến nội dung chính</a>
+  <header></header>
+  <main id="main">
+    <div class="wrap section">
+      <h1>Giỏ tour</h1>
+      <p>Liên hệ WILTravel qua <a href="tel:0905025737">0905 025 737</a> hoặc <a href="mailto:info@wil-travel.com">info@wil-travel.com</a>.</p>
+      <a href="https://wil-travel.com/">Xem chương trình trên wil-travel.com</a>
     </div>
-  </nav>
-
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 pt-24">
-    <h1 class="text-4xl font-bold text-gray-800 dark:text-slate-100 mb-8">Giỏ Hàng</h1>
-    
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      <!-- Left side: items list -->
-      <div class="lg:col-span-2">
-        <div id="cart-items" class="space-y-4">
-          <!-- Sẽ được render động -->
-        </div>
-      </div>
-
-      <!-- Right side: summary -->
-      <div class="lg:col-span-1">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-md p-6 sticky top-24 border border-gray-100">
-          <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100 mb-6">Tóm Tắt Đơn Hàng</h2>
-          <div class="space-y-3 pb-4 border-b">
-            <div class="flex justify-between text-gray-700 dark:text-slate-200">
-              <span>Tổng tiền tour:</span>
-              <span id="subtotal" class="font-semibold">0đ</span>
-            </div>
-            <div class="flex justify-between text-gray-700 dark:text-slate-200">
-              <span>Phí dịch vụ:</span>
-              <span id="fee" class="font-semibold">0đ</span>
-            </div>
-          </div>
-          <div class="flex justify-between mt-4 text-xl font-bold text-gray-800 dark:text-slate-100 mb-6">
-            <span>Tổng:</span>
-            <span id="total" class="text-primary-600 dark:text-primary-400">0đ</span>
-          </div>
-          <button onclick="proceedToCheckout()" class="w-full text-center bg-primary-600 dark:bg-primary-700 text-white font-bold py-4 rounded-xl hover:bg-primary-700 dark:hover:bg-primary-600 transition block shadow-lg shadow-green-600/20">
-            Tiếp Tục Đặt Hàng
-          </button>
-          <a href="tours.html" class="w-full text-center text-gray-500 dark:text-slate-400 hover:text-primary-600 dark:text-primary-400 font-semibold text-sm transition mt-4 block">
-            ← Tiếp tục mua sắm
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <script src="js/app.js?v=2.2.0"></script>
-  <script>
-    function renderCartItems() {
-      const cart = getCart();
-      const container = document.getElementById('cart-items');
-      
-      if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white dark:bg-slate-800 rounded-3xl p-10 text-center text-gray-500 dark:text-slate-400 border border-gray-100">
-            <i class="fa-solid fa-shopping-cart text-5xl mb-4 text-gray-300"></i>
-            <p class="text-lg font-medium">Giỏ hàng của bạn đang trống</p>
-            <p class="text-sm text-gray-400 mt-1">Hãy khám phá các tour du lịch tuyệt vời của chúng tôi!</p>
-            <a href="tours.html" class="inline-block mt-6 bg-primary-600 dark:bg-primary-700 text-white px-8 py-3 rounded-xl hover:bg-primary-700 dark:hover:bg-primary-600 font-semibold transition">
-              Khám Phá Tours
-            </a>
-          </div>`;
-        
-        document.getElementById('subtotal').textContent = '0đ';
-        document.getElementById('fee').textContent = '0đ';
-        document.getElementById('total').textContent = '0đ';
-        return;
-      }
-
-      let subtotal = 0;
-      container.innerHTML = cart.map(item => {
-        const tour = tours.find(t => t.id === item.tourId);
-        if (!tour) return '';
-
-        const itemTotal = tour.price * item.quantity;
-        subtotal += itemTotal;
-
-        return `
-          <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 items-center justify-between">
-            <div class="flex items-center gap-4 w-full sm:w-auto">
-              <img src="${tour.image}" alt="${tour.name}" class="w-24 h-20 object-cover rounded-xl shrink-0">
-              <div>
-                <h3 class="font-bold text-gray-800 dark:text-slate-100 text-base sm:text-lg hover:text-primary-600 dark:text-primary-400 cursor-pointer" onclick="window.location.href='tour-detail.html?id=${tour.id}'">${tour.name}</h3>
-                <p class="text-xs text-gray-400 mt-1"><i class="fa-solid fa-map-pin mr-1"></i>${tour.location}</p>
-                <p class="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1"><i class="fa-solid fa-calendar mr-1"></i>Khởi hành: ${item.date}</p>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto border-t sm:border-0 pt-3 sm:pt-0">
-              <div class="text-left sm:text-right">
-                <p class="text-xs text-gray-400">Đơn giá</p>
-                <p class="font-semibold text-gray-700 dark:text-slate-200">${formatPriceGlobal(tour.price)}</p>
-              </div>
-
-              <div class="flex items-center gap-1.5 border border-gray-200 rounded-lg p-1">
-                <button onclick="changeQty(${tour.id}, '${item.date}', -1)" class="w-7 h-7 rounded hover:bg-gray-100 dark:bg-slate-800 font-bold flex items-center justify-center text-sm">-</button>
-                <span class="w-8 text-center text-sm font-semibold">${item.quantity}</span>
-                <button onclick="changeQty(${tour.id}, '${item.date}', 1)" class="w-7 h-7 rounded hover:bg-gray-100 dark:bg-slate-800 font-bold flex items-center justify-center text-sm">+</button>
-              </div>
-
-              <div class="text-right shrink-0">
-                <p class="text-xs text-gray-400">Thành tiền</p>
-                <p class="font-bold text-primary-600 dark:text-primary-400 text-base sm:text-lg">${formatPriceGlobal(itemTotal)}</p>
-              </div>
-
-              <button onclick="deleteItem(${tour.id}, '${item.date}')" class="text-red-500 hover:text-red-700 p-2" aria-label="Xóa">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const serviceFee = 50000; // Flat service fee
-      const total = subtotal + serviceFee;
-
-      document.getElementById('subtotal').textContent = formatPriceGlobal(subtotal);
-      document.getElementById('fee').textContent = formatPriceGlobal(serviceFee);
-      document.getElementById('total').textContent = formatPriceGlobal(total);
-    }
-
-    function changeQty(tourId, date, change) {
-      const cart = getCart();
-      const item = cart.find(item => item.tourId === tourId && item.date === date);
-      if (item) {
-        const newQty = item.quantity + change;
-        updateCartQuantity(tourId, date, newQty);
-        renderCartItems();
-      }
-    }
-
-    function deleteItem(tourId, date) {
-      if (confirm('Xóa tour này khỏi giỏ hàng?')) {
-        removeFromCart(tourId, date);
-        renderCartItems();
-      }
-    }
-
-    function proceedToCheckout() {
-      const cart = getCart();
-      if (cart.length === 0) {
-        alert('Giỏ hàng trống!');
-        return;
-      }
-      window.location.href = 'booking.html';
-    }
-
-    window.onload = () => {
-      renderCartItems();
-    };
-
-    window.addEventListener('currencyChange', () => {
-      renderCartItems();
-    });
-  </script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (typeof AOS !== 'undefined') {
-        AOS.init({ duration: 800, once: true });
-      }
-    });
-  </script>
+  </main>
+  <footer></footer>
 </body>
 </html>

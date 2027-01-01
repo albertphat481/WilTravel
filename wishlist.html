@@ -1,225 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WILTravel - Yêu Thích</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            jakarta: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            primary: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#08854e',
-              600: '#06693D', // Match original forest green logo color
-              700: '#044d2d',
-              800: '#033b22',
-              900: '#012113',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-  <style>
-    html { scroll-behavior: smooth; }
-    .tour-card { transition: all 0.3s ease; }
-    .tour-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2); }
-    .heart-btn { transition: all 0.2s ease; }
-    .heart-btn.active i { color: #dc2626; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tour yêu thích | WILTravel</title>
+  <meta name="description" content="Tour yêu thích cùng WILTravel. Xem hành trình tham khảo, liên hệ 0905 025 737 hoặc 0902 353 648 để xác nhận lịch và báo giá.">
+  <link rel="icon" href="images/favicon.png">
+  <link rel="stylesheet" href="travel.css">
+  <link rel="stylesheet" href="images/icons/css/all.min.css">
+  <script defer src="js/company.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="js/travel.js"></script>
 </head>
-<body class="font-jakarta bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 transition-colors duration-300">
-
-  <!-- Navbar -->
-  <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-md fixed w-full z-50 border-b border-gray-100 dark:border-white/10 transition-colors duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-      <a href="index.html" class="flex items-center gap-3">
-        <img src="images/logo-transparent.png" alt="WILTravel" class="h-9 sm:h-11 w-auto dark:hidden">
-        <img src="images/logo-footer.png" alt="WILTravel" class="h-9 sm:h-11 w-auto hidden dark:block">
-      </a>
-      
-      <div class="hidden md:flex items-center gap-8 text-gray-700 dark:text-slate-200 font-medium">
-        <a href="index.html" class="hover:text-primary-600 dark:text-primary-400 transition">Trang chủ</a>
-        <a href="tours.html" class="hover:text-primary-600 dark:text-primary-400 transition">Tours</a>
-        <a href="flight.html" class="hover:text-primary-600 dark:text-primary-400 transition">Máy Bay</a>
-        <a href="blog.html" class="hover:text-primary-600 dark:text-primary-400 transition">Blog</a>
-        <a href="contact.html" class="hover:text-primary-600 dark:text-primary-400 transition">Liên Hệ</a>
-        <a href="about.html" class="hover:text-primary-600 dark:text-primary-400 transition">Về Chúng Tôi</a>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <a href="cart.html" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400 transition text-lg"><i class="fa-solid fa-shopping-cart"></i></a>
-        <a href="wishlist.html" class="text-red-600 hover:text-red-700 transition text-lg"><i class="fa-solid fa-heart"></i></a>
-        <a href="profile.html" class="text-gray-700 dark:text-slate-200 hover:text-primary-600 dark:text-primary-400 transition text-lg"><i class="fa-solid fa-user"></i></a>
-        <a href="login.html" class="hidden md:inline-block px-4 py-2 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:bg-slate-800 rounded-full transition text-sm">Đăng nhập</a>
-        <a href="register.html" class="hidden md:inline-block bg-primary-600 dark:bg-primary-700 text-white px-5 py-2 rounded-full hover:bg-primary-700 dark:hover:bg-primary-600 transition text-sm font-medium">Đăng ký</a>
-      </div>
-
-      <button id="mobile-menu-button" class="md:hidden text-3xl text-gray-700 dark:text-slate-200">
-        <i class="fa-solid fa-bars"></i>
-      </button>
+<body data-page="wishlist">
+  <a class="skip" href="#main">Đến nội dung chính</a>
+  <header></header>
+  <main id="main">
+    <div class="wrap section">
+      <h1>Tour yêu thích</h1>
+      <p>Liên hệ WILTravel qua <a href="tel:0905025737">0905 025 737</a> hoặc <a href="mailto:info@wil-travel.com">info@wil-travel.com</a>.</p>
+      <a href="https://wil-travel.com/">Xem chương trình trên wil-travel.com</a>
     </div>
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
-      <div class="px-6 py-6 flex flex-col gap-5 text-gray-700 dark:text-slate-200 font-medium">
-        <a href="index.html" class="hover:text-primary-600 dark:text-primary-400 transition">Trang chủ</a>
-        <a href="tours.html" class="hover:text-primary-600 dark:text-primary-400 transition">Tours</a>
-        <a href="flight.html" class="hover:text-primary-600 dark:text-primary-400 transition">Máy Bay</a>
-        <a href="blog.html" class="hover:text-primary-600 dark:text-primary-400 transition">Blog</a>
-        <a href="contact.html" class="hover:text-primary-600 dark:text-primary-400 transition">Liên Hệ</a>
-        <a href="about.html" class="hover:text-primary-600 dark:text-primary-400 transition">Về Chúng Tôi</a>
-        <hr>
-        <a href="wishlist.html" class="text-red-600 font-semibold transition"><i class="fa-solid fa-heart mr-2"></i>Yêu Thích</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <section class="bg-gradient-to-r from-red-500 to-pink-600 text-white py-16 md:py-20 pt-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4"><i class="fa-solid fa-heart mr-3"></i>Tours Yêu Thích</h1>
-      <p class="text-lg text-red-100">Lưu lại những tour mà bạn yêu thích</p>
-    </div>
-  </section>
-
-  <!-- Content -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-    <div class="flex justify-between items-center mb-8">
-      <h2 class="text-2xl font-bold text-gray-800 dark:text-slate-100">Danh Sách Yêu Thích</h2>
-      <span class="text-gray-600 dark:text-slate-300">Tổng cộng: <span id="wishlist-total" class="font-bold text-primary-600 dark:text-primary-400">0</span> tours</span>
-    </div>
-
-    <!-- Tours Grid -->
-    <div id="wishlist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      <!-- Tours will be rendered dynamically -->
-    </div>
-
-    <!-- Empty State -->
-    <div id="empty-state" class="hidden text-center py-12">
-      <i class="fa-solid fa-heart text-6xl text-gray-300 mb-4"></i>
-      <h3 class="text-2xl font-bold text-gray-600 dark:text-slate-300 mb-2">Chưa có tour yêu thích</h3>
-      <p class="text-gray-500 dark:text-slate-400 mb-6">Hãy thêm tour vào danh sách yêu thích của bạn</p>
-      <a href="tours.html" class="bg-primary-600 dark:bg-primary-700 text-white px-6 py-3 rounded-lg hover:bg-primary-700 dark:hover:bg-primary-600 transition font-medium">
-        Khám Phá Tours
-      </a>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="bg-gray-900 text-gray-400 py-16 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div>
-          <img src="images/logo-footer.png" alt="WILTravel" class="h-12 mb-4">
-          <p class="text-sm">Chỉ cần & đi chuyến nghỉ ngơi</p>
-        </div>
-        <div>
-          <h3 class="text-white font-semibold mb-4">Liên Hệ</h3>
-          <p class="text-sm">72/10/6 Văn Chung, Tp.HCM<br>Hotline: 0905 025737</p>
-        </div>
-        <div>
-          <h3 class="text-white font-semibold mb-4">Kết Nối</h3>
-          <div class="flex gap-4 text-2xl">
-            <i class="fa-brands fa-facebook hover:text-white cursor-pointer"></i>
-            <i class="fa-brands fa-instagram hover:text-white cursor-pointer"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script src="js/app.js?v=2.2.0"></script>
-  <script>
-    const mobileButton = document.getElementById('mobile-menu-button');
-    const mobileMenu = document.getElementById('mobile-menu');
-    if (mobileButton) {
-      mobileButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
-    }
-
-    function renderWishlist() {
-      const favIds = getWishlist();
-      const grid = document.getElementById('wishlist-grid');
-      const emptyState = document.getElementById('empty-state');
-      const totalSpan = document.getElementById('wishlist-total');
-
-      totalSpan.textContent = favIds.length;
-
-      // Filter global tours database to only include favorites
-      const favTours = tours.filter(t => favIds.includes(t.id));
-
-      if (favTours.length === 0) {
-        grid.style.display = 'none';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      grid.style.display = 'grid';
-      emptyState.classList.add('hidden');
-
-      grid.innerHTML = favTours.map(tour => `
-        <div class="tour-card bg-white dark:bg-slate-800 rounded-2xl shadow-md overflow-hidden relative">
-          <div class="relative">
-            <img src="${tour.image}" alt="${tour.name}" class="w-full h-48 object-cover">
-            <button onclick="removeFav(${tour.id})" class="absolute top-4 right-4 bg-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition z-10" aria-label="Remove from wishlist">
-              <i class="fa-solid fa-heart text-red-600 text-lg"></i>
-            </button>
-            <span class="absolute top-4 left-4 bg-red-600 text-white px-3 py-1 rounded-full text-sm font-semibold">Yêu Thích</span>
-          </div>
-          <div class="p-6">
-            <h3 class="text-xl font-bold text-gray-800 dark:text-slate-100 mb-2 h-14 line-clamp-2">${tour.name}</h3>
-            <div class="flex items-center gap-1 mb-3">
-              <i class="fa-solid fa-star text-yellow-400"></i>
-              <span class="font-semibold text-gray-800 dark:text-slate-100">${tour.rating}</span>
-              <span class="text-gray-600 dark:text-slate-300">(${tour.reviews} đánh giá)</span>
-            </div>
-            <p class="text-gray-600 dark:text-slate-300 text-sm mb-4 h-12 line-clamp-2">Khám phá phong cảnh đẹp, ẩm thực độc đáo tại ${tour.location}</p>
-            <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
-              <div>
-                <p class="text-gray-500 dark:text-slate-400 text-sm">Từ</p>
-                <p class="text-2xl font-bold text-primary-600 dark:text-primary-400">${formatPriceGlobal(tour.price)}</p>
-              </div>
-              <a href="tour-detail.html?id=${tour.id}" class="bg-primary-600 dark:bg-primary-700 text-white px-5 py-2.5 rounded-xl hover:bg-primary-700 dark:hover:bg-primary-600 transition font-semibold">
-                Xem Chi Tiết
-              </a>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function removeFav(id) {
-      toggleWishlist(id);
-      renderWishlist();
-    }
-
-    window.onload = () => {
-      renderWishlist();
-    };
-
-    window.addEventListener('currencyChange', () => {
-      renderWishlist();
-    });
-  </script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      if (typeof AOS !== 'undefined') {
-        AOS.init({ duration: 800, once: true });
-      }
-    });
-  </script>
+  </main>
+  <footer></footer>
 </body>
 </html>

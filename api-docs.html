@@ -148,7 +148,7 @@
                 <i class="fa-solid fa-play text-[10px]"></i> Thử nghiệm
               </button>
             </div>
-            <p class="text-xs text-gray-500">Lấy hồ sơ pháp lý, mã số thuế (0311373910), địa chỉ và hotline chính thức của WILTravel.</p>
+            <p class="text-xs text-gray-500">Lấy tên doanh nghiệp, địa chỉ và hotline chính thức của WILTravel.</p>
             <div id="res-info" class="hidden"></div>
           </div>
         </section>
@@ -185,13 +185,13 @@
                 <code class="text-sm font-bold text-gray-800 dark:text-gray-200">/api/tours/:id</code>
               </div>
               <div class="flex items-center gap-2">
-                <input type="text" id="inp-tour-id" value="1" class="w-16 px-2.5 py-1 text-xs border border-gray-300 dark:border-white/10 bg-transparent rounded-lg text-center font-bold">
+                <input type="text" id="inp-tour-id" value="1012" class="w-16 px-2.5 py-1 text-xs border border-gray-300 dark:border-white/10 bg-transparent rounded-lg text-center font-bold">
                 <button onclick="runTest('GET', '/api/tours/' + document.getElementById('inp-tour-id').value, null, 'res-tour-id')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
                   <i class="fa-solid fa-play text-[10px]"></i> Thử nghiệm
                 </button>
               </div>
             </div>
-            <p class="text-xs text-gray-500">Lấy chi tiết tour theo ID (hoặc mã tour như WLE-PQ-10) kèm lịch trình và đánh giá.</p>
+            <p class="text-xs text-gray-500">Lấy chi tiết tour theo ID (hoặc mã tour như WPQ032) kèm lịch trình và đánh giá.</p>
             <div id="res-tour-id" class="hidden"></div>
           </div>
         </section>
@@ -305,13 +305,13 @@
                 <code class="text-sm font-bold text-gray-800 dark:text-gray-200">/api/coupons/validate</code>
               </div>
               <div class="flex items-center gap-2">
-                <input type="text" id="inp-coupon-code" value="WILWELCOME" class="w-32 px-2.5 py-1 text-xs border border-gray-300 dark:border-white/10 bg-transparent rounded-lg text-center font-bold">
+                <input type="text" id="inp-coupon-code" placeholder="Mã ưu đãi" class="w-32 px-2.5 py-1 text-xs border border-gray-300 dark:border-white/10 bg-transparent rounded-lg text-center font-bold">
                 <button onclick="runTest('POST', '/api/coupons/validate', { code: document.getElementById('inp-coupon-code').value, totalAmount: 4000000 }, 'res-coupon')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
                   <i class="fa-solid fa-play text-[10px]"></i> Kiểm tra mã (Đơn 4tr)
                 </button>
               </div>
             </div>
-            <p class="text-xs text-gray-500">Kiểm tra tính hợp lệ và tự động tính tiền giảm cho mã khuyến mãi (Thử: WILWELCOME, HE2026, VIETNAM, VIPTOUR).</p>
+            <p class="text-xs text-gray-500">Kiểm tra tính hợp lệ và tự động tính tiền giảm cho mã khuyến mãi đã được xác minh.</p>
             <div id="res-coupon" class="hidden"></div>
           </div>
         </section>
@@ -347,8 +347,8 @@
   </main>
 
   <footer class="mt-16 border-t border-gray-200 dark:border-white/10 py-8 bg-white dark:bg-slate-900 text-center text-xs text-gray-500">
-    <p>© 2026 WILTravel - CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ DU LỊCH WILTRAVEL (MST: 0311373910)</p>
-    <p class="mt-1">Trụ sở: 72/10/6 Văn Chung, Phường 13, Quận Tân Bình, TP. Hồ Chí Minh • Hotline: 0905 025 737 - 0902 353 648</p>
+    <p>© 2026 WILTravel - CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ DU LỊCH WILTRAVEL</p>
+    <p class="mt-1">Trụ sở: 72/10/6 Văn Chung, Quận Tân Bình, TP. Hồ Chí Minh • Hotline: 0905 025 737 - 0902 353 648</p>
   </footer>
 
   <script>
@@ -356,17 +356,16 @@
 
     const sampleBookingBody = {
       serviceType: 'tour',
-      tourId: 1,
-      tourName: 'Du Lịch Phú Quốc - Vương Quốc Ngọc Trai & VinWonders',
-      tourCode: 'WLE-PQ-10',
+      tourId: 1012,
+      tourName: 'Phú Quốc, vương quốc ngọc trai',
+      tourCode: 'WPQ032',
       quantity: 2,
-      totalPayment: 7780000,
-      paymentMethod: 'Chuyển khoản ngân hàng',
+      date: new Date(Date.now() + 14 * 86400000).toISOString().slice(0,10),
       customer: {
         firstName: 'Thành',
         lastName: 'Lê',
         phone: '0901234567',
-        email: 'lethanh@gmail.com',
+        email: 'test@example.com',
         address: 'Quận 3, TP.HCM'
       },
       notes: 'Yêu cầu phòng hướng biển tầng cao'
